@@ -3,300 +3,524 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Les Trois Arcanes — Version Corrigée</title>
+<title>Les Trois Arcanes — Édition Professionnelle</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: Georgia, serif; background: #1a1a2e; color: #eee; min-height: 100vh; display: flex; justify-content: center; align-items: flex-start; padding: 20px; }
-  #game { max-width: 750px; width: 100%; }
-  h1 { text-align: center; color: #d9b45b; margin-bottom: 20px; font-size: 1.8rem; }
-  .box { background: #16213e; border: 2px solid #d9b45b; border-radius: 12px; padding: 15px; margin: 10px 0; }
-  .btn { background: #d9b45b; color: #1a1a2e; border: none; padding: 12px 24px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 1rem; margin: 5px; transition: background 0.2s; }
-  .btn:hover { background: #f4c542; }
-  .btn:disabled { background: #444; color: #666; cursor: not-allowed; }
-  .btn-danger { background: #c93545; color: white; }
-  .btn-blue { background: #2563a8; color: white; }
-  .btn-green { background: #4a9e4a; color: white; }
-  .center { text-align: center; }
-  .row { display: flex; justify-content: space-between; align-items: center; margin: 10px 0; }
-  .stat { font-size: 1.1rem; }
-  /* Barre de vie */
-  .bar { height: 26px; background: #0005; border-radius: 13px; overflow: hidden; position: relative; margin: 5px 0; }
-  .bar .fill { height: 100%; transition: width 0.3s; }
-  .bar .hp { background: linear-gradient(90deg, #c93545, #e8394b); }
-  .bar span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; font-weight: bold; color: white; text-shadow: 0 1px 2px #000; }
-  /* Barre de bouclier SEPAREE */
-  .shield-bar { height: 16px; background: #0005; border-radius: 8px; overflow: hidden; position: relative; margin: 3px 0; }
-  .shield-bar .fill { height: 100%; background: linear-gradient(90deg, #4aa8e8, #7ab4f5); transition: width 0.3s; }
-  .shield-bar span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: bold; color: white; }
-  .cards { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 15px 0; }
-  .card { width: 110px; min-height: 150px; border: 3px solid; border-radius: 10px; padding: 8px; background: #16213e; cursor: pointer; transition: transform 0.2s, opacity 0.2s; display: flex; flex-direction: column; align-items: center; text-align: center; position: relative; }
-  .card:hover:not(.disabled) { transform: translateY(-5px); }
-  .card.disabled { opacity: 0.4; cursor: not-allowed; }
-  .card.r { border-color: #b4532a; }
-  .card.p { border-color: #2563a8; }
-  .card.s { border-color: #a3246b; }
-  .card .c-icon { font-size: 2rem; margin: 5px 0; }
-  .card .c-name { font-size: 0.8rem; font-weight: bold; margin: 3px 0; }
-  .card .c-cost { position: absolute; top: 3px; right: 5px; background: #d9b45b; color: #1a1a2e; width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: bold; }
-  .card .c-stats { font-size: 0.7rem; color: #aaa; margin-top: auto; }
-  .card .c-adv { font-size: 0.65rem; padding: 2px 6px; border-radius: 4px; margin-top: 5px; font-weight: bold; }
+  :root {
+    --bg-dark: #0d0d1a;
+    --bg-panel: #1a1a2e;
+    --bg-card: #16213e;
+    --gold: #d9b45b;
+    --gold-bright: #f4c542;
+    --red: #c93545;
+    --red-bright: #e8394b;
+    --blue: #4aa8e8;
+    --blue-bright: #7ab4f5;
+    --green: #4a9e4a;
+    --text: #e8e8f0;
+    --text-dim: #888;
+    --border: #2d2d4a;
+  }
+  body {
+    font-family: 'Segoe UI', Georgia, serif;
+    background: var(--bg-dark);
+    background-image: 
+      radial-gradient(ellipse at 50% 0%, #1a1a3e 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 100%, #0a0a15 0%, transparent 50%);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 0;
+  }
+  #game { max-width: 900px; width: 100%; padding: 20px; }
+  
+  /* ============ HEADER ============ */
+  .game-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 20px;
+    background: linear-gradient(180deg, #1a1a2e 0%, #0d0d1a 100%);
+    border-bottom: 2px solid var(--gold);
+    margin: -20px -20px 20px -20px;
+  }
+  .game-title { font-size: 1.4rem; color: var(--gold); font-weight: bold; text-shadow: 0 2px 4px #000; }
+  .player-stats { display: flex; gap: 20px; align-items: center; }
+  .stat-item { display: flex; align-items: center; gap: 5px; font-size: 1rem; }
+  .stat-icon { font-size: 1.2rem; }
+  
+  /* ============ HP BAR STYLED ============ */
+  .hp-bar-container { width: 200px; }
+  .hp-bar {
+    height: 20px;
+    background: #1a0a0a;
+    border: 2px solid #4a1a1a;
+    border-radius: 4px;
+    overflow: hidden;
+    position: relative;
+  }
+  .hp-bar .fill {
+    height: 100%;
+    background: linear-gradient(180deg, #e8394b 0%, #c93545 50%, #8b1a2a 100%);
+    transition: width 0.4s ease;
+    position: relative;
+  }
+  .hp-bar .fill::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(180deg, #ffffff30 0%, transparent 50%);
+  }
+  .hp-bar span {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.75rem; font-weight: bold; color: white;
+    text-shadow: 0 1px 2px #000;
+  }
+  .shield-bar {
+    height: 12px;
+    background: #0a1a2a;
+    border: 1px solid #1a4a6a;
+    border-radius: 3px;
+    overflow: hidden;
+    margin-top: 3px;
+  }
+  .shield-bar .fill {
+    height: 100%;
+    background: linear-gradient(180deg, #7ab4f5 0%, #4aa8e8 50%, #2563a8 100%);
+    transition: width 0.4s ease;
+  }
+  
+  /* ============ DUNGEON MAP (Vertical like Slay the Spire) ============ */
+  .dungeon-map {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    padding: 30px 0;
+    position: relative;
+  }
+  .map-row {
+    display: flex;
+    justify-content: center;
+    gap: 60px;
+    position: relative;
+    z-index: 2;
+  }
+  .map-row::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 10%;
+    right: 10%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--border) 20%, var(--border) 80%, transparent);
+    z-index: -1;
+  }
+  .map-node {
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    border: 3px solid var(--border);
+    background: var(--bg-panel);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+    z-index: 2;
+  }
+  .map-node .node-icon { font-size: 1.8rem; }
+  .map-node .node-label { font-size: 0.6rem; color: var(--text-dim); margin-top: 2px; }
+  .map-node.available {
+    border-color: var(--gold);
+    box-shadow: 0 0 15px #d9b45b66, 0 0 30px #d9b45b33;
+    cursor: pointer;
+  }
+  .map-node.available:hover {
+    transform: scale(1.15);
+    box-shadow: 0 0 25px #d9b45baa, 0 0 50px #d9b45b55;
+  }
+  .map-node.current {
+    border-color: var(--gold-bright);
+    background: linear-gradient(135deg, #2a2a4e, #1a1a2e);
+    box-shadow: 0 0 20px #d9b45b88;
+  }
+  .map-node.visited {
+    border-color: var(--green);
+    opacity: 0.5;
+  }
+  .map-node.locked {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+  .map-node.fight { border-color: #c93545; }
+  .map-node.fight.available { border-color: #e8394b; box-shadow: 0 0 15px #e8394b66; }
+  .map-node.event { border-color: #f4c542; }
+  .map-node.shop { border-color: #4a9e4a; }
+  .map-node.fountain { border-color: #4aa8e8; }
+  .map-node.elite { border-color: #ff8c00; }
+  .map-node.boss { border-color: #8b0000; border-width: 4px; }
+  .map-node.boss.available { box-shadow: 0 0 20px #ff000088, 0 0 40px #ff000055; }
+  
+  .map-connector {
+    width: 2px;
+    height: 40px;
+    background: linear-gradient(180deg, var(--border), transparent);
+    margin: 0 auto;
+  }
+  
+  /* ============ CARDS (Professional design) ============ */
+  .cards-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+    padding: 20px 0;
+  }
+  .game-card {
+    width: 140px;
+    height: 200px;
+    border-radius: 8px;
+    border: 2px solid;
+    background: linear-gradient(180deg, #1e1e3e 0%, #16213e 100%);
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 4px 15px #0008;
+  }
+  .game-card:hover:not(.disabled) {
+    transform: translateY(-10px) scale(1.05);
+    box-shadow: 0 10px 30px #000a, 0 0 20px currentColor;
+    z-index: 10;
+  }
+  .game-card.disabled { opacity: 0.4; cursor: not-allowed; filter: grayscale(0.5); }
+  .game-card.r { border-color: #b4532a; }
+  .game-card.p { border-color: #2563a8; }
+  .game-card.s { border-color: #a3246b; }
+  
+  .card-cost {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #d9b45b, #b4923a);
+    border: 2px solid #f4c542;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
+    font-weight: bold;
+    color: #1a1a2e;
+    z-index: 5;
+    box-shadow: 0 2px 5px #0006;
+  }
+  .card-art {
+    height: 70px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    background: linear-gradient(180deg, #0f0f1e 0%, #1a1a2e 100%);
+    border-bottom: 1px solid var(--border);
+    margin: 4px;
+    border-radius: 4px;
+  }
+  .card-name {
+    font-size: 0.75rem;
+    font-weight: bold;
+    text-align: center;
+    padding: 4px 6px;
+    color: var(--text);
+    line-height: 1.2;
+    min-height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .card-type-badge {
+    font-size: 0.6rem;
+    text-align: center;
+    padding: 2px;
+    margin: 0 4px;
+    border-radius: 3px;
+    color: white;
+    font-weight: bold;
+  }
+  .type-r { background: #b4532a; }
+  .type-p { background: #2563a8; }
+  .type-s { background: #a3246b; }
+  .card-stats {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    padding: 4px;
+    font-size: 0.7rem;
+    margin-top: auto;
+    border-top: 1px solid var(--border);
+  }
+  .card-stat { display: flex; align-items: center; gap: 2px; }
+  .card-adv-badge {
+    position: absolute;
+    bottom: 4px;
+    right: 4px;
+    font-size: 0.6rem;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-weight: bold;
+  }
   .adv-win { background: #4a9e4a; color: white; }
   .adv-lose { background: #c93545; color: white; }
   .adv-net { background: #555; color: white; }
-  .monster-display { text-align: center; padding: 15px; }
-  .monster-icon { font-size: 4rem; }
-  .monster-name { font-size: 1.3rem; font-weight: bold; margin: 5px 0; color: #f09066; }
-  .posture { display: inline-block; padding: 5px 15px; border-radius: 20px; font-weight: bold; margin: 10px 0; }
-  .posture.r { background: #b4532a; } .posture.p { background: #2563a8; } .posture.s { background: #a3246b; }
-  .monster-card-full { display: inline-block; width: 150px; border: 3px solid; border-radius: 12px; padding: 10px; background: #0f3460; margin: 10px; vertical-align: top; }
-  .monster-card-full .mc-type { font-size: 2rem; }
-  .monster-card-full .mc-type-name { font-size: 0.75rem; font-weight: bold; margin: 3px 0; }
-  .monster-card-full .mc-dmg { font-size: 0.85rem; color: #f87171; font-weight: bold; margin: 5px 0; }
-  .monster-card-full .mc-effect { font-size: 0.7rem; color: #ccc; background: #1a1a2e; padding: 6px; border-radius: 6px; margin-top: 5px; line-height: 1.3; }
-  .log { max-height: 100px; overflow-y: auto; background: #0f3460; border-radius: 8px; padding: 10px; margin: 10px 0; font-size: 0.85rem; text-align: left; }
-  .log p { margin: 3px 0; }
-  .log .win { color: #4ade80; } .log .lose { color: #f87171; } .log .net { color: #999; }
-  .energy { display: inline-flex; gap: 5px; }
-  .energy-orb { width: 20px; height: 20px; border-radius: 50%; background: #4aa8e8; border: 2px solid white; }
-  .energy-orb.empty { background: #333; border-color: #555; }
-  .level-track { display: flex; justify-content: center; gap: 8px; margin: 15px 0; }
-  .level-dot { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: bold; border: 2px solid #555; background: #16213e; color: #666; }
-  .level-dot.active { border-color: #d9b45b; background: #d9b45b; color: #1a1a2e; }
-  .level-dot.done { border-color: #4a9e4a; background: #4a9e4a; color: white; }
-  .msg { text-align: center; font-size: 1.1rem; font-weight: bold; padding: 10px; margin: 10px 0; border-radius: 8px; }
-  .msg.info { background: #2563a833; color: #7ab4f5; }
-  .big-icon { font-size: 5rem; text-align: center; margin: 20px; }
-  .path-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin: 20px 0; }
-  .path-node { background: #16213e; border: 3px solid #555; border-radius: 12px; padding: 15px; cursor: pointer; transition: all 0.2s; text-align: center; }
-  .path-node:hover { border-color: #d9b45b; transform: translateY(-3px); }
-  .path-node .p-icon { font-size: 2.5rem; margin-bottom: 8px; }
-  .path-node .p-name { font-size: 0.9rem; font-weight: bold; margin-bottom: 5px; }
-  .path-node .p-desc { font-size: 0.75rem; color: #888; }
-  .path-node.fight { border-color: #c93545; }
-  .path-node.event { border-color: #f4c542; }
-  .path-node.shop { border-color: #4a9e4a; }
-  .path-node.fountain { border-color: #4aa8e8; }
-  .path-node.elite { border-color: #ff8c00; }
-  .event-box { background: #0f3460; border: 2px solid #f4c542; border-radius: 8px; padding: 15px; margin: 15px 0; }
-  .event-box h3 { color: #f4c542; margin-bottom: 10px; }
-  .event-option { display: block; width: 100%; margin: 8px 0; }
-  .shop-item { background: #16213e; border: 2px solid #4a9e4a; border-radius: 8px; padding: 10px; margin: 10px 0; display: flex; justify-content: space-between; align-items: center; }
   
-  /* ============ ANIMATIONS MTG-STYLE ============ */
-  @keyframes cardPlay {
-    0% { transform: translateY(0) scale(1); opacity: 1; }
-    50% { transform: translateY(-40px) scale(1.1) rotate(5deg); opacity: 0.8; }
-    100% { transform: translateY(-100px) scale(0.5) rotate(15deg); opacity: 0; }
+  /* ============ MONSTER DISPLAY ============ */
+  .battle-arena {
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-start;
+    gap: 20px;
+    padding: 20px;
+    background: linear-gradient(180deg, #1a1a2e 0%, #0d0d1a 100%);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    margin: 15px 0;
+    position: relative;
+    overflow: hidden;
   }
-  @keyframes hitShake {
-    0%, 100% { transform: translateX(0); }
-    20% { transform: translateX(-8px); }
-    40% { transform: translateX(8px); }
-    60% { transform: translateX(-4px); }
-    80% { transform: translateX(4px); }
-  }
-  @keyframes hitFlash {
-    0% { filter: brightness(1); }
-    50% { filter: brightness(2) saturate(2); }
-    100% { filter: brightness(1); }
-  }
-  @keyframes damageFloat {
-    0% { transform: translateY(0) scale(1); opacity: 1; }
-    100% { transform: translateY(-60px) scale(1.5); opacity: 0; }
-  }
-  @keyframes comboBurst {
-    0% { transform: scale(0) rotate(0deg); opacity: 1; }
-    50% { transform: scale(1.5) rotate(180deg); opacity: 1; }
-    100% { transform: scale(2) rotate(360deg); opacity: 0; }
-  }
-  @keyframes cardReveal {
-    0% { transform: rotateY(180deg) scale(0.8); opacity: 0; }
-    100% { transform: rotateY(0deg) scale(1); opacity: 1; }
-  }
-  @keyframes hpDrain {
-    0% { width: var(--from); }
-    100% { width: var(--to); }
-  }
-  @keyframes pulseGlow {
-    0%, 100% { box-shadow: 0 0 5px currentColor; }
-    50% { box-shadow: 0 0 20px currentColor, 0 0 40px currentColor; }
-  }
-  @keyframes floatUp {
-    0% { transform: translateY(0); opacity: 1; }
-    100% { transform: translateY(-40px); opacity: 0; }
-  }
-  @keyframes energyPulse {
-    0%, 100% { transform: scale(1); }
-    50% { transform: scale(1.2); }
-  }
-  @keyframes postureChange {
-    0% { transform: scale(1) rotate(0deg); }
-    50% { transform: scale(1.3) rotate(10deg); }
-    100% { transform: scale(1) rotate(0deg); }
-  }
-  
-  .card.playing { animation: cardPlay 0.4s forwards; pointer-events: none; }
-  .hit-shake { animation: hitShake 0.4s; }
-  .hit-flash { animation: hitFlash 0.3s; }
-  .damage-number {
-    position: absolute; font-size: 2rem; font-weight: bold; color: #ff4444;
-    text-shadow: 0 2px 4px #000; pointer-events: none; z-index: 100;
-    animation: damageFloat 0.8s forwards;
-  }
-  .damage-number.heal { color: #44ff44; }
-  .damage-number.shield { color: #44aaff; }
-  .combo-burst {
-    position: absolute; font-size: 3rem; pointer-events: none; z-index: 100;
-    animation: comboBurst 0.6s forwards;
-  }
-  .monster-card-full { animation: cardReveal 0.5s; }
-  .bar .ghost-fill {
-    position: absolute; inset: 0 auto 0 0; background: #f4c542;
-    animation: hpDrain 0.6s 0.2s both; z-index: 1;
-  }
-  .posture.changing { animation: postureChange 0.4s; }
-  .energy-orb.active { animation: energyPulse 0.3s; }
-  .card { box-shadow: 0 4px 8px #0006, inset 0 1px 0 #ffffff20; }
-  .card:hover:not(.disabled) { box-shadow: 0 8px 20px #0008, 0 0 15px currentColor; }
-  .monster-card-full { box-shadow: 0 8px 20px #0008, 0 0 10px #d9b45b55; }
-  .box { box-shadow: 0 4px 15px #0004; }
-  .btn { box-shadow: 0 2px 5px #0004; transition: all 0.2s; }
-  .btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 4px 10px #0006; }
-  .path-node { box-shadow: 0 4px 10px #0005; }
-  .path-node:hover { box-shadow: 0 8px 20px #0007, 0 0 15px #d9b45b66; }
-  .float-text {
-    position: absolute; font-weight: bold; pointer-events: none; z-index: 100;
-    animation: floatUp 1s forwards; text-shadow: 0 2px 4px #000;
-  }
-  .victory-glow { animation: pulseGlow 1s infinite; }
-  
-  /* Dégradés de cartes plus riches */
-  .card.r { background: linear-gradient(135deg, #2a1a10, #16213e); }
-  .card.p { background: linear-gradient(135deg, #0f1a2e, #16213e); }
-  .card.s { background: linear-gradient(135deg, #2a0f1a, #16213e); }
-  .monster-card-full { background: linear-gradient(135deg, #1a1a2e, #0f3460); }
-  
-  /* Effet de brillance sur les cartes */
-  .card::before {
-    content: ''; position: absolute; inset: 0; border-radius: 10px;
-    background: linear-gradient(135deg, #ffffff15 0%, transparent 50%);
+  .battle-arena::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 30%, #2a2a5e22 0%, transparent 60%);
     pointer-events: none;
+  }
+  .fighter {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    z-index: 2;
+  }
+  .fighter-icon {
+    font-size: 4rem;
+    filter: drop-shadow(0 4px 10px #000);
+  }
+  .fighter-name {
+    font-size: 1.1rem;
+    font-weight: bold;
+    text-align: center;
+  }
+  .fighter.hp-low .fighter-icon { animation: lowHpPulse 1s infinite; }
+  @keyframes lowHpPulse {
+    0%, 100% { filter: drop-shadow(0 4px 10px #000) drop-shadow(0 0 10px #ff0000); }
+    50% { filter: drop-shadow(0 4px 10px #000) drop-shadow(0 0 20px #ff0000); }
+  }
+  .vs-divider {
+    font-size: 2rem;
+    color: var(--gold);
+    align-self: center;
+    text-shadow: 0 2px 4px #000;
+  }
+  
+  /* ============ MONSTER CARD ============ */
+  .monster-card {
+    width: 160px;
+    border-radius: 8px;
+    border: 2px solid;
+    background: linear-gradient(180deg, #1e1e3e 0%, #0f0f1e 100%);
+    overflow: hidden;
+    box-shadow: 0 4px 15px #000a;
+    animation: cardFlipIn 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  @keyframes cardFlipIn {
+    0% { transform: rotateY(180deg); opacity: 0; }
+    100% { transform: rotateY(0deg); opacity: 1; }
+  }
+  .monster-card .mc-header {
+    padding: 8px;
+    text-align: center;
+    font-weight: bold;
+    font-size: 0.8rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .monster-card .mc-body {
+    padding: 10px;
+    text-align: center;
+  }
+  .monster-card .mc-type-icon { font-size: 2rem; }
+  .monster-card .mc-type-name { font-size: 0.7rem; margin: 4px 0; font-weight: bold; }
+  .monster-card .mc-dmg {
+    font-size: 0.85rem;
+    color: #f87171;
+    font-weight: bold;
+    margin: 6px 0;
+    padding: 4px;
+    background: #c9354522;
+    border-radius: 4px;
+  }
+  .monster-card .mc-effect {
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    line-height: 1.4;
+    margin-top: 6px;
+    padding: 6px;
+    background: #0a0a15;
+    border-radius: 4px;
+  }
+  
+  /* ============ POSTURE ============ */
+  .posture-display {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 20px;
+    border-radius: 20px;
+    font-weight: bold;
+    font-size: 1rem;
+    margin: 10px 0;
+  }
+  .posture-r { background: linear-gradient(135deg, #b4532a, #8b3a1a); color: white; }
+  .posture-p { background: linear-gradient(135deg, #2563a8, #1a4a8a); color: white; }
+  .posture-s { background: linear-gradient(135deg, #a3246b, #7a1a4b); color: white; }
+  
+  /* ============ ENERGY ============ */
+  .energy-display {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .energy-orb {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #7ab4f5, #2563a8);
+    border: 2px solid #4aa8e8;
+    box-shadow: 0 0 10px #4aa8e888;
+  }
+  .energy-orb.empty {
+    background: #1a1a2e;
+    border-color: #2d2d4a;
+    box-shadow: none;
+  }
+  
+  /* ============ BUTTONS ============ */
+  .btn {
+    padding: 12px 28px;
+    border-radius: 6px;
+    border: 2px solid;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .btn-primary {
+    background: linear-gradient(180deg, #d9b45b, #b4923a);
+    border-color: #f4c542;
+    color: #1a1a2e;
+  }
+  .btn-primary:hover { background: linear-gradient(180deg, #f4c542, #d9b45b); transform: translateY(-2px); }
+  .btn-danger {
+    background: linear-gradient(180deg, #e8394b, #c93545);
+    border-color: #ff6b7a;
+    color: white;
+  }
+  .btn-danger:hover { background: linear-gradient(180deg, #ff5566, #e8394b); transform: translateY(-2px); }
+  .btn-secondary {
+    background: linear-gradient(180deg, #2d2d4a, #1a1a2e);
+    border-color: var(--border);
+    color: var(--text);
+  }
+  .btn-secondary:hover { border-color: var(--gold); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none !important; }
+  
+  /* ============ LOG ============ */
+  .combat-log {
+    max-height: 120px;
+    overflow-y: auto;
+    background: #0a0a15;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px;
+    margin: 10px 0;
+    font-size: 0.85rem;
+  }
+  .combat-log p { margin: 4px 0; padding: 2px 0; }
+  .log-win { color: #4ade80; }
+  .log-lose { color: #f87171; }
+  .log-net { color: var(--text-dim); }
+  
+  /* ============ LEVEL TRACK ============ */
+  .level-track {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin: 15px 0;
+  }
+  .level-pip {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    background: var(--bg-panel);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
+  }
+  .level-pip.active { border-color: var(--gold); background: var(--gold); color: #1a1a2e; }
+  .level-pip.done { border-color: var(--green); background: var(--green); color: white; }
+  
+  /* ============ MESSAGES ============ */
+  .game-message {
+    text-align: center;
+    padding: 12px;
+    margin: 10px 0;
+    border-radius: 6px;
+    font-size: 1rem;
+    font-weight: bold;
+    background: #1a1a2e;
+    border: 1px solid var(--border);
+  }
+  .game-message.info { border-color: #2563a8; color: #7ab4f5; }
+  .game-message.win { border-color: #4a9e4a; color: #4ade80; }
+  .game-message.lose { border-color: #c93545; color: #f87171; }
+  
+  /* ============ ANIMATIONS ============ */
+  @keyframes cardPlayAnim {
+    0% { transform: translateY(0) scale(1); opacity: 1; }
+    100% { transform: translateY(-150px) scale(0.5) rotate(10deg); opacity: 0; }
+  }
+  .card-playing { animation: cardPlayAnim 0.4s forwards; pointer-events: none; }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+  .shake { animation: shake 0.3s; }
+  @keyframes damageFloat {
+    0% { transform: translateY(0); opacity: 1; }
+    100% { transform: translateY(-50px); opacity: 0; }
+  }
+  .dmg-float {
+    position: absolute;
+    font-size: 1.5rem;
+    font-weight: bold;
+    pointer-events: none;
+    animation: damageFloat 0.8s forwards;
+    text-shadow: 0 2px 4px #000;
+    z-index: 100;
   }
   
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: 0.01s !important; transition-duration: 0.01s !important; }
-  }
-  
-  /* ============ PIXEL ART & MONSTRE ANIMATIONS (OPTIMISÉES) ============ */
-  @keyframes monsterBob {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-10px); }
-  }
-  @keyframes monsterSway {
-    0%, 100% { transform: rotate(-5deg); }
-    50% { transform: rotate(5deg); }
-  }
-  @keyframes monsterPulse {
-    0%, 100% { transform: scale(1); }
-    50% { transform: scale(1.15); }
-  }
-  @keyframes monsterFloat {
-    0%, 100% { transform: translateY(0) rotate(0deg); }
-    50% { transform: translateY(-15px) rotate(5deg); }
-  }
-  @keyframes pixelScan {
-    0% { background-position: 0 0; }
-    100% { background-position: 0 4px; }
-  }
-  @keyframes bossAura {
-    0%, 100% { box-shadow: 0 0 20px #ff000066; }
-    50% { box-shadow: 0 0 40px #ff000099; }
-  }
-  @keyframes eliteAura {
-    0%, 100% { box-shadow: 0 0 15px #ff8c0066; }
-    50% { box-shadow: 0 0 30px #ff8c0099; }
-  }
-  
-  /* Effet pixel art en arrière-plan */
-  .pixel-bg {
-    background-image: 
-      linear-gradient(#ffffff10 1px, transparent 1px),
-      linear-gradient(90deg, #ffffff10 1px, transparent 1px);
-    background-size: 4px 4px;
-  }
-  
-  /* Monstres animés — optimisés pour éviter les scintillements */
-  .monster-icon {
-    animation: monsterBob 2s ease-in-out infinite;
-    display: inline-block;
-    will-change: transform;
-  }
-  .monster-icon.sway { animation: monsterSway 2.5s ease-in-out infinite; }
-  .monster-icon.pulse { animation: monsterPulse 1.5s ease-in-out infinite; }
-  .monster-icon.float { animation: monsterFloat 3s ease-in-out infinite; }
-  
-  /* Auras — box-shadow uniquement (pas de filter) */
-  .monster-display.elite { animation: eliteAura 2s ease-in-out infinite; border-radius: 12px; border-color: #ff8c00 !important; }
-  .monster-display.boss { animation: bossAura 2s ease-in-out infinite; border-radius: 12px; border-color: #ff0000 !important; }
-  
-  /* ============ EFFETS 3D CSS ============ */
-  .scene-3d {
-    perspective: 1000px;
-    perspective-origin: 50% 50%;
-  }
-  .card-3d {
-    transform-style: preserve-3d;
-    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
-  }
-  .card-3d:hover:not(.disabled) {
-    transform: rotateY(-15deg) rotateX(5deg) translateZ(20px);
-  }
-  .card-3d.playing {
-    animation: cardPlay3D 0.5s forwards;
-  }
-  @keyframes cardPlay3D {
-    0% { transform: translateZ(0) rotateY(0deg); opacity: 1; }
-    50% { transform: translateZ(100px) rotateY(180deg) rotateX(20deg); opacity: 0.8; }
-    100% { transform: translateZ(200px) rotateY(360deg) rotateX(40deg) scale(0.3); opacity: 0; }
-  }
-  .monster-card-3d {
-    transform-style: preserve-3d;
-    animation: cardReveal3D 0.8s cubic-bezier(0.4, 0, 0.2, 1);
-  }
-  @keyframes cardReveal3D {
-    0% { transform: rotateY(180deg) translateZ(-50px); opacity: 0; }
-    100% { transform: rotateY(0deg) translateZ(0); opacity: 1; }
-  }
-  .monster-display-3d {
-    transform-style: preserve-3d;
-    animation: monsterEnter3D 0.6s cubic-bezier(0.4, 0, 0.2, 1);
-  }
-  @keyframes monsterEnter3D {
-    0% { transform: translateZ(-200px) rotateX(30deg); opacity: 0; }
-    100% { transform: translateZ(0) rotateX(0deg); opacity: 1; }
-  }
-  .posture-3d {
-    transform-style: preserve-3d;
-  }
-  .posture-3d.changing {
-    animation: postureFlip3D 0.5s;
-  }
-  @keyframes postureFlip3D {
-    0% { transform: rotateY(0deg); }
-    50% { transform: rotateY(90deg) scale(1.2); }
-    100% { transform: rotateY(0deg); }
-  }
-  .damage-3d {
-    transform: translateZ(50px);
-  }
-  
-  /* Optimisations anti-scintillement */
-  .bar .fill, .shield-bar .fill {
-    will-change: width;
-  }
-  .box, .card, .monster-card-full, .btn, .path-node {
-    backface-visibility: hidden;
-    -webkit-backface-visibility: hidden;
   }
 </style>
 </head>
@@ -336,214 +560,208 @@ const LOOT = [
   {n:'Sortilège arcanique', t:'p', c:2, d:12},
 ];
 
-// EFFETS FONCTIONNELS UNIQUEMENT (20 types max)
-// none, shield, startshield, regen, drain, thorns, reflect, armor,
-// double, pierce, death, first, rage, enrage, berserk, lava,
-// nopick, steal, counterattack, charge
-
+// Monstres avec effets fonctionnels
 const MONSTER_CARDS = {
   1: [
-    // Maraudeur Gobelin (30 PV)
     {monster:'Maraudeur Gobelin', icon:'👺', hp:30, atk:6, type:'r', effect:{t:'none', d:'Aucun effet spécial'}},
-    {monster:'Maraudeur Gobelin', icon:'👺', hp:30, atk:7, type:'p', effect:{t:'shield', d:'🛡️ Gagne 3 bouclier à chaque tour'}},
-    {monster:'Maraudeur Gobelin', icon:'👺', hp:30, atk:6, type:'s', effect:{t:'death', d:'💢 En mourant : inflige 3 dégâts'}},
-    {monster:'Maraudeur Gobelin', icon:'👺', hp:30, atk:9, type:'r', effect:{t:'first', d:'⚡ +3 dégâts à sa première attaque'}},
-    {monster:'Maraudeur Gobelin', icon:'👺', hp:30, atk:6, type:'p', effect:{t:'steal', d:'😈 Si contré : vole 5 or'}},
-    // Sentinelle Runique (35 PV)
-    {monster:'Sentinelle Runique', icon:'🛡️', hp:35, atk:7, type:'r', effect:{t:'startshield', d:'🛡️ Commence avec 5 bouclier'}},
-    {monster:'Sentinelle Runique', icon:'🛡️', hp:35, atk:8, type:'p', effect:{t:'regen', d:'🔄 Récupère 2 PV à chaque tour'}},
-    {monster:'Sentinelle Runique', icon:'🛡️', hp:35, atk:6, type:'s', effect:{t:'double', d:'⚔️ Attaque deux fois (3 dégâts chacune)'}},
-    {monster:'Sentinelle Runique', icon:'🛡️', hp:35, atk:7, type:'r', effect:{t:'pierce', d:'🛡️ Ignore tes boucliers'}},
-    {monster:'Sentinelle Runique', icon:'🛡️', hp:35, atk:7, type:'p', effect:{t:'armor', d:'💎 Réduit les dégâts reçus de 2'}},
-    // Liche Archiviste (30 PV)
-    {monster:'Liche Archiviste', icon:'💀', hp:30, atk:7, type:'s', effect:{t:'drain', d:'💀 Draine 3 PV à chaque attaque'}},
-    {monster:'Liche Archiviste', icon:'💀', hp:30, atk:8, type:'p', effect:{t:'thorns', d:'📖 Inflige 2 dégâts quand tu joues une carte'}},
-    {monster:'Liche Archiviste', icon:'💀', hp:30, atk:6, type:'s', effect:{t:'nopick', d:'🔮 Tu ne pioches pas au prochain tour'}},
-    {monster:'Liche Archiviste', icon:'💀', hp:30, atk:7, type:'p', effect:{t:'reflect', d:'🔷 Renvoie 2 dégâts quand attaqué'}},
-    {monster:'Liche Archiviste', icon:'💀', hp:30, atk:7, type:'s', effect:{t:'rage', d:'💪 +3 dégâts si sous 50% PV'}}
+    {monster:'Maraudeur Gobelin', icon:'👺', hp:30, atk:7, type:'p', effect:{t:'shield', d:'Gagne 3 bouclier à chaque tour'}},
+    {monster:'Maraudeur Gobelin', icon:'👺', hp:30, atk:6, type:'s', effect:{t:'death', d:'En mourant : inflige 3 dégâts'}},
+    {monster:'Maraudeur Gobelin', icon:'👺', hp:30, atk:9, type:'r', effect:{t:'first', d:'+3 dégâts à sa première attaque'}},
+    {monster:'Maraudeur Gobelin', icon:'👺', hp:30, atk:6, type:'p', effect:{t:'steal', d:'Si contré : vole 5 or'}},
+    {monster:'Sentinelle Runique', icon:'🛡️', hp:35, atk:7, type:'r', effect:{t:'startshield', d:'Commence avec 5 bouclier'}},
+    {monster:'Sentinelle Runique', icon:'🛡️', hp:35, atk:8, type:'p', effect:{t:'regen', d:'Récupère 2 PV à chaque tour'}},
+    {monster:'Sentinelle Runique', icon:'🛡️', hp:35, atk:6, type:'s', effect:{t:'double', d:'Attaque deux fois (3 dégâts chacune)'}},
+    {monster:'Sentinelle Runique', icon:'🛡️', hp:35, atk:7, type:'r', effect:{t:'pierce', d:'Ignore tes boucliers'}},
+    {monster:'Sentinelle Runique', icon:'🛡️', hp:35, atk:7, type:'p', effect:{t:'armor', d:'Réduit les dégâts reçus de 2'}},
+    {monster:'Liche Archiviste', icon:'💀', hp:30, atk:7, type:'s', effect:{t:'drain', d:'Draine 3 PV à chaque attaque'}},
+    {monster:'Liche Archiviste', icon:'💀', hp:30, atk:8, type:'p', effect:{t:'thorns', d:'Inflige 2 dégâts quand tu joues une carte'}},
+    {monster:'Liche Archiviste', icon:'💀', hp:30, atk:6, type:'s', effect:{t:'nopick', d:'Tu ne pioches pas au prochain tour'}},
+    {monster:'Liche Archiviste', icon:'💀', hp:30, atk:7, type:'p', effect:{t:'reflect', d:'Renvoie 2 dégâts quand attaqué'}},
+    {monster:'Liche Archiviste', icon:'💀', hp:30, atk:7, type:'s', effect:{t:'rage', d:'+3 dégâts si sous 50% PV'}}
   ],
   2: [
-    // Hydre des Marais (45 PV)
-    {monster:'Hydre des Marais', icon:'🐍', hp:45, atk:9, type:'r', effect:{t:'regen', d:'🐍 Récupère 3 PV à chaque tour'}},
-    {monster:'Hydre des Marais', icon:'🐍', hp:45, atk:8, type:'s', effect:{t:'double', d:'✂️ Attaque 2× pour 4 dégâts chacune'}},
-    {monster:'Hydre des Marais', icon:'🐍', hp:45, atk:9, type:'p', effect:{t:'lava', d:'🌋 Inflige 3 dégâts à chaque tour'}},
-    {monster:'Hydre des Marais', icon:'🐍', hp:45, atk:12, type:'r', effect:{t:'rage', d:'💪 +3 dégâts si sous 50% PV'}},
-    {monster:'Hydre des Marais', icon:'🐍', hp:45, atk:9, type:'s', effect:{t:'pierce', d:'🌊 Ignore tes boucliers'}},
-    // Reine des Ronces (50 PV)
-    {monster:'Reine des Ronces', icon:'🧙', hp:50, atk:9, type:'p', effect:{t:'thorns', d:'🌹 Inflige 2 dégâts quand tu joues une carte'}},
-    {monster:'Reine des Ronces', icon:'🧙', hp:50, atk:10, type:'r', effect:{t:'regen', d:'👑 Récupère 3 PV à chaque tour'}},
-    {monster:'Reine des Ronces', icon:'🧙', hp:50, atk:9, type:'p', effect:{t:'armor', d:'🌿 Réduit les dégâts reçus de 3'}},
-    {monster:'Reine des Ronces', icon:'🧙', hp:50, atk:9, type:'s', effect:{t:'counterattack', d:'🗡️ Contre-attaque 5 dégâts si contré'}},
-    {monster:'Reine des Ronces', icon:'🧙', hp:50, atk:10, type:'p', effect:{t:'drain', d:'💐 Draine 4 PV à chaque attaque'}},
-    // Liche Archiviste (40 PV)
-    {monster:'Liche Archiviste', icon:'💀', hp:40, atk:8, type:'s', effect:{t:'drain', d:'💀 Draine 5 PV à chaque attaque'}},
-    {monster:'Liche Archiviste', icon:'💀', hp:40, atk:9, type:'p', effect:{t:'reflect', d:'👻 Renvoie 3 dégâts quand attaqué'}},
-    {monster:'Liche Archiviste', icon:'💀', hp:40, atk:7, type:'s', effect:{t:'nopick', d:'🔮 Tu ne pioches pas au prochain tour'}},
-    {monster:'Liche Archiviste', icon:'💀', hp:40, atk:8, type:'p', effect:{t:'death', d:'💀 En mourant : inflige 5 dégâts'}},
-    {monster:'Liche Archiviste', icon:'💀', hp:40, atk:8, type:'s', effect:{t:'enrage', d:'📚 +2 dégâts par tour passé'}},
-    // Maraudeur Gobelin (35 PV)
-    {monster:'Maraudeur Gobelin', icon:'👺', hp:35, atk:8, type:'r', effect:{t:'startshield', d:'🛡️ Commence avec 5 bouclier'}},
-    {monster:'Maraudeur Gobelin', icon:'👺', hp:35, atk:9, type:'p', effect:{t:'shield', d:'🛡️ Gagne 5 bouclier à chaque tour'}},
-    {monster:'Maraudeur Gobelin', icon:'👺', hp:35, atk:8, type:'s', effect:{t:'death', d:'💢 Inflige 5 dégâts en mourant'}},
-    {monster:'Maraudeur Gobelin', icon:'👺', hp:35, atk:13, type:'r', effect:{t:'first', d:'⚡ +5 dégâts à sa première attaque'}},
-    {monster:'Maraudeur Gobelin', icon:'👺', hp:35, atk:8, type:'p', effect:{t:'steal', d:'😈 Prend 10 or si contré'}}
+    {monster:'Hydre des Marais', icon:'🐍', hp:45, atk:9, type:'r', effect:{t:'regen', d:'Récupère 3 PV à chaque tour'}},
+    {monster:'Hydre des Marais', icon:'🐍', hp:45, atk:8, type:'s', effect:{t:'double', d:'Attaque 2× pour 4 dégâts chacune'}},
+    {monster:'Hydre des Marais', icon:'🐍', hp:45, atk:9, type:'p', effect:{t:'lava', d:'Inflige 3 dégâts à chaque tour'}},
+    {monster:'Hydre des Marais', icon:'🐍', hp:45, atk:12, type:'r', effect:{t:'rage', d:'+3 dégâts si sous 50% PV'}},
+    {monster:'Hydre des Marais', icon:'🐍', hp:45, atk:9, type:'s', effect:{t:'pierce', d:'Ignore tes boucliers'}},
+    {monster:'Reine des Ronces', icon:'🧙', hp:50, atk:9, type:'p', effect:{t:'thorns', d:'Inflige 2 dégâts quand tu joues une carte'}},
+    {monster:'Reine des Ronces', icon:'🧙', hp:50, atk:10, type:'r', effect:{t:'regen', d:'Récupère 3 PV à chaque tour'}},
+    {monster:'Reine des Ronces', icon:'🧙', hp:50, atk:9, type:'p', effect:{t:'armor', d:'Réduit les dégâts reçus de 3'}},
+    {monster:'Reine des Ronces', icon:'🧙', hp:50, atk:9, type:'s', effect:{t:'counterattack', d:'Contre-attaque 5 dégâts si contré'}},
+    {monster:'Reine des Ronces', icon:'🧙', hp:50, atk:10, type:'p', effect:{t:'drain', d:'Draine 4 PV à chaque attaque'}},
+    {monster:'Liche Archiviste', icon:'💀', hp:40, atk:8, type:'s', effect:{t:'drain', d:'Draine 5 PV à chaque attaque'}},
+    {monster:'Liche Archiviste', icon:'💀', hp:40, atk:9, type:'p', effect:{t:'reflect', d:'Renvoie 3 dégâts quand attaqué'}},
+    {monster:'Liche Archiviste', icon:'💀', hp:40, atk:7, type:'s', effect:{t:'nopick', d:'Tu ne pioches pas au prochain tour'}},
+    {monster:'Liche Archiviste', icon:'💀', hp:40, atk:8, type:'p', effect:{t:'death', d:'En mourant : inflige 5 dégâts'}},
+    {monster:'Liche Archiviste', icon:'💀', hp:40, atk:8, type:'s', effect:{t:'enrage', d:'+2 dégâts par tour passé'}},
+    {monster:'Maraudeur Gobelin', icon:'👺', hp:35, atk:8, type:'r', effect:{t:'startshield', d:'Commence avec 5 bouclier'}},
+    {monster:'Maraudeur Gobelin', icon:'👺', hp:35, atk:9, type:'p', effect:{t:'shield', d:'Gagne 5 bouclier à chaque tour'}},
+    {monster:'Maraudeur Gobelin', icon:'👺', hp:35, atk:8, type:'s', effect:{t:'death', d:'Inflige 5 dégâts en mourant'}},
+    {monster:'Maraudeur Gobelin', icon:'👺', hp:35, atk:13, type:'r', effect:{t:'first', d:'+5 dégâts à sa première attaque'}},
+    {monster:'Maraudeur Gobelin', icon:'👺', hp:35, atk:8, type:'p', effect:{t:'steal', d:'Prend 10 or si contré'}}
   ],
   3: [
-    // Golem de Cristal (55 PV)
-    {monster:'Golem de Cristal', icon:'💎', hp:55, atk:10, type:'r', effect:{t:'armor', d:'💎 Réduit les dégâts reçus de 3'}},
-    {monster:'Golem de Cristal', icon:'💎', hp:55, atk:11, type:'p', effect:{t:'reflect', d:'🔷 Renvoie 3 dégâts quand attaqué'}},
-    {monster:'Golem de Cristal', icon:'💎', hp:55, atk:10, type:'r', effect:{t:'shield', d:'🏗️ Gagne 5 bouclier à chaque tour'}},
-    {monster:'Golem de Cristal', icon:'💎', hp:55, atk:15, type:'s', effect:{t:'charge', d:'⚡ +5 dégâts s\'il n\'a pas attaqué le tour préc.'}},
-    {monster:'Golem de Cristal', icon:'💎', hp:55, atk:10, type:'r', effect:{t:'death', d:'💥 Explose pour 8 dégâts en mourant'}},
-    // Spectre des Brumes (50 PV)
-    {monster:'Spectre des Brumes', icon:'👻', hp:50, atk:11, type:'s', effect:{t:'pierce', d:'👻 Ignore tes boucliers'}},
-    {monster:'Spectre des Brumes', icon:'👻', hp:50, atk:11, type:'p', effect:{t:'drain', d:'🌫️ Draine 4 PV à chaque attaque'}},
-    {monster:'Spectre des Brumes', icon:'👻', hp:50, atk:11, type:'s', effect:{t:'double', d:'💨 Attaque deux fois pour 5 dégâts'}},
-    {monster:'Spectre des Brumes', icon:'👻', hp:50, atk:10, type:'p', effect:{t:'nopick', d:'😱 Tu perds ta pioche au prochain tour'}},
-    {monster:'Spectre des Brumes', icon:'👻', hp:50, atk:11, type:'s', effect:{t:'thorns', d:'👁️ Inflige 3 dégâts quand tu joues une carte'}},
-    // Drake des Cendres (60 PV)
-    {monster:'Drake des Cendres', icon:'🔥', hp:60, atk:11, type:'r', effect:{t:'lava', d:'🔥 Inflige 4 dégâts à chaque tour'}},
-    {monster:'Drake des Cendres', icon:'🔥', hp:60, atk:11, type:'s', effect:{t:'pierce', d:'🦅 Ignore ton bouclier'}},
-    {monster:'Drake des Cendres', icon:'🔥', hp:60, atk:13, type:'r', effect:{t:'enrage', d:'🔥 +2 dégâts par tour passé'}},
-    {monster:'Drake des Cendres', icon:'🔥', hp:60, atk:11, type:'p', effect:{t:'thorns', d:'🪶 Inflige 2 dégâts quand tu joues une carte'}},
-    {monster:'Drake des Cendres', icon:'🔥', hp:60, atk:12, type:'r', effect:{t:'death', d:'💀 Explose pour 6 dégâts en mourant'}},
-    // Nécromancien (55 PV)
-    {monster:'Nécromancien', icon:'🧟', hp:55, atk:9, type:'p', effect:{t:'regen', d:'🧟 Récupère 4 PV à chaque tour'}},
-    {monster:'Nécromancien', icon:'🧟', hp:55, atk:10, type:'s', effect:{t:'drain', d:'💀 Vole 5 PV à chaque attaque'}},
-    {monster:'Nécromancien', icon:'🧟', hp:55, atk:9, type:'p', effect:{t:'armor', d:'📿 Réduit les dégâts reçus de 2'}},
-    {monster:'Nécromancien', icon:'🧟', hp:55, atk:10, type:'s', effect:{t:'death', d:'⚰️ En mourant : inflige 6 dégâts'}},
-    {monster:'Nécromancien', icon:'🧟', hp:55, atk:9, type:'p', effect:{t:'thorns', d:'👻 Inflige 3 dégâts quand tu joues une carte'}},
-    // Champion des Abysses (60 PV)
-    {monster:'Champion des Abysses', icon:'⚔️', hp:60, atk:11, type:'r', effect:{t:'enrage', d:'⚔️ +2 dégâts par tour passé'}},
-    {monster:'Champion des Abysses', icon:'⚔️', hp:60, atk:10, type:'s', effect:{t:'armor', d:'🛡️ Réduit les dégâts reçus de 2'}},
-    {monster:'Champion des Abysses', icon:'⚔️', hp:60, atk:12, type:'r', effect:{t:'double', d:'⚡ Attaque deux fois pour 6 dégâts'}},
-    {monster:'Champion des Abysses', icon:'⚔️', hp:60, atk:11, type:'s', effect:{t:'berserk', d:'🔥 Double ses dégâts sous 20 PV'}},
-    {monster:'Champion des Abysses', icon:'⚔️', hp:60, atk:11, type:'r', effect:{t:'reflect', d:'💢 Renvoie 4 dégâts quand attaqué'}}
+    {monster:'Golem de Cristal', icon:'💎', hp:55, atk:10, type:'r', effect:{t:'armor', d:'Réduit les dégâts reçus de 3'}},
+    {monster:'Golem de Cristal', icon:'💎', hp:55, atk:11, type:'p', effect:{t:'reflect', d:'Renvoie 3 dégâts quand attaqué'}},
+    {monster:'Golem de Cristal', icon:'💎', hp:55, atk:10, type:'r', effect:{t:'shield', d:'Gagne 5 bouclier à chaque tour'}},
+    {monster:'Golem de Cristal', icon:'💎', hp:55, atk:15, type:'s', effect:{t:'charge', d:'+5 dégâts s\'il n\'a pas attaqué le tour préc.'}},
+    {monster:'Golem de Cristal', icon:'💎', hp:55, atk:10, type:'r', effect:{t:'death', d:'Explose pour 8 dégâts en mourant'}},
+    {monster:'Spectre des Brumes', icon:'👻', hp:50, atk:11, type:'s', effect:{t:'pierce', d:'Ignore tes boucliers'}},
+    {monster:'Spectre des Brumes', icon:'👻', hp:50, atk:11, type:'p', effect:{t:'drain', d:'Draine 4 PV à chaque attaque'}},
+    {monster:'Spectre des Brumes', icon:'👻', hp:50, atk:11, type:'s', effect:{t:'double', d:'Attaque deux fois pour 5 dégâts'}},
+    {monster:'Spectre des Brumes', icon:'👻', hp:50, atk:10, type:'p', effect:{t:'nopick', d:'Tu perds ta pioche au prochain tour'}},
+    {monster:'Spectre des Brumes', icon:'👻', hp:50, atk:11, type:'s', effect:{t:'thorns', d:'Inflige 3 dégâts quand tu joues une carte'}},
+    {monster:'Drake des Cendres', icon:'🔥', hp:60, atk:11, type:'r', effect:{t:'lava', d:'Inflige 4 dégâts à chaque tour'}},
+    {monster:'Drake des Cendres', icon:'🔥', hp:60, atk:11, type:'s', effect:{t:'pierce', d:'Ignore ton bouclier'}},
+    {monster:'Drake des Cendres', icon:'🔥', hp:60, atk:13, type:'r', effect:{t:'enrage', d:'+2 dégâts par tour passé'}},
+    {monster:'Drake des Cendres', icon:'🔥', hp:60, atk:11, type:'p', effect:{t:'thorns', d:'Inflige 2 dégâts quand tu joues une carte'}},
+    {monster:'Drake des Cendres', icon:'🔥', hp:60, atk:12, type:'r', effect:{t:'death', d:'Explose pour 6 dégâts en mourant'}},
+    {monster:'Nécromancien', icon:'🧟', hp:55, atk:9, type:'p', effect:{t:'regen', d:'Récupère 4 PV à chaque tour'}},
+    {monster:'Nécromancien', icon:'🧟', hp:55, atk:10, type:'s', effect:{t:'drain', d:'Vole 5 PV à chaque attaque'}},
+    {monster:'Nécromancien', icon:'🧟', hp:55, atk:9, type:'p', effect:{t:'armor', d:'Réduit les dégâts reçus de 2'}},
+    {monster:'Nécromancien', icon:'🧟', hp:55, atk:10, type:'s', effect:{t:'death', d:'En mourant : inflige 6 dégâts'}},
+    {monster:'Nécromancien', icon:'🧟', hp:55, atk:9, type:'p', effect:{t:'thorns', d:'Inflige 3 dégâts quand tu joues une carte'}},
+    {monster:'Champion des Abysses', icon:'⚔️', hp:60, atk:11, type:'r', effect:{t:'enrage', d:'+2 dégâts par tour passé'}},
+    {monster:'Champion des Abysses', icon:'⚔️', hp:60, atk:10, type:'s', effect:{t:'armor', d:'Réduit les dégâts reçus de 2'}},
+    {monster:'Champion des Abysses', icon:'⚔️', hp:60, atk:12, type:'r', effect:{t:'double', d:'Attaque deux fois pour 6 dégâts'}},
+    {monster:'Champion des Abysses', icon:'⚔️', hp:60, atk:11, type:'s', effect:{t:'berserk', d:'Double ses dégâts sous 20 PV'}},
+    {monster:'Champion des Abysses', icon:'⚔️', hp:60, atk:11, type:'r', effect:{t:'reflect', d:'Renvoie 4 dégâts quand attaqué'}}
   ],
   4: [
-    // Champion des Abysses (70 PV)
-    {monster:'Champion des Abysses', icon:'⚔️', hp:70, atk:13, type:'r', effect:{t:'enrage', d:'⚔️ +3 dégâts par tour passé'}},
-    {monster:'Champion des Abysses', icon:'⚔️', hp:70, atk:12, type:'s', effect:{t:'armor', d:'🛡️ Réduit les dégâts reçus de 3'}},
-    {monster:'Champion des Abysses', icon:'⚔️', hp:70, atk:14, type:'r', effect:{t:'double', d:'⚡ Attaque deux fois pour 7 dégâts'}},
-    {monster:'Champion des Abysses', icon:'⚔️', hp:70, atk:13, type:'s', effect:{t:'berserk', d:'🔥 Double ses dégâts sous 25 PV'}},
-    {monster:'Champion des Abysses', icon:'⚔️', hp:70, atk:13, type:'r', effect:{t:'reflect', d:'💢 Renvoie 5 dégâts quand attaqué'}},
-    {monster:'Champion des Abysses', icon:'⚔️', hp:70, atk:14, type:'p', effect:{t:'regen', d:'👑 Récupère 5 PV à chaque tour'}},
-    {monster:'Champion des Abysses', icon:'⚔️', hp:70, atk:13, type:'s', effect:{t:'charge', d:'🗡️ +5 dégâts s\'il n\'a pas attaqué'}},
-    {monster:'Champion des Abysses', icon:'⚔️', hp:70, atk:18, type:'r', effect:{t:'first', d:'💀 +8 dégâts à sa première attaque'}},
-    {monster:'Champion des Abysses', icon:'⚔️', hp:70, atk:13, type:'p', effect:{t:'startshield', d:'🛡️ Commence avec 10 bouclier'}},
-    {monster:'Champion des Abysses', icon:'⚔️', hp:70, atk:16, type:'r', effect:{t:'death', d:'🏆 En mourant : inflige 10 dégâts'}},
-    // Terreur des Brumes (65 PV)
-    {monster:'Terreur des Brumes', icon:'🌫️', hp:65, atk:12, type:'p', effect:{t:'pierce', d:'🌫️ Ignore tous tes boucliers'}},
-    {monster:'Terreur des Brumes', icon:'🌫️', hp:65, atk:12, type:'s', effect:{t:'drain', d:'👻 Vole 5 PV à chaque attaque'}},
-    {monster:'Terreur des Brumes', icon:'🌫️', hp:65, atk:11, type:'p', effect:{t:'nopick', d:'😱 Tu perds ta pioche au prochain tour'}},
-    {monster:'Terreur des Brumes', icon:'🌫️', hp:65, atk:12, type:'s', effect:{t:'double', d:'💨 Attaque deux fois pour 6 dégâts'}},
-    {monster:'Terreur des Brumes', icon:'🌫️', hp:65, atk:13, type:'p', effect:{t:'thorns', d:'🩸 Inflige 3 dégâts quand tu joues une carte'}},
-    {monster:'Terreur des Brumes', icon:'🌫️', hp:65, atk:12, type:'s', effect:{t:'reflect', d:'👁️ Renvoie 4 dégâts quand attaqué'}},
-    {monster:'Terreur des Brumes', icon:'🌫️', hp:65, atk:12, type:'p', effect:{t:'regen', d:'🌊 Récupère 4 PV à chaque tour'}},
-    {monster:'Terreur des Brumes', icon:'🌫️', hp:65, atk:14, type:'s', effect:{t:'death', d:'💀 En mourant : inflige 8 dégâts'}},
-    {monster:'Terreur des Brumes', icon:'🌫️', hp:65, atk:12, type:'p', effect:{t:'enrage', d:'🕯️ +2 dégâts par tour passé'}},
-    {monster:'Terreur des Brumes', icon:'🌫️', hp:65, atk:13, type:'s', effect:{t:'berserk', d:'⚡ Double ses dégâts sous 20 PV'}},
-    // Colosse de Lava (75 PV)
-    {monster:'Colosse de Lava', icon:'🌋', hp:75, atk:14, type:'r', effect:{t:'lava', d:'🌋 Inflige 4 dégâts à chaque tour'}},
-    {monster:'Colosse de Lava', icon:'🌋', hp:75, atk:15, type:'r', effect:{t:'armor', d:'🪨 Réduit les dégâts reçus de 4'}},
-    {monster:'Colosse de Lava', icon:'🌋', hp:75, atk:14, type:'s', effect:{t:'double', d:'💥 Attaque deux fois pour 7 dégâts'}},
-    {monster:'Colosse de Lava', icon:'🌋', hp:75, atk:15, type:'r', effect:{t:'regen', d:'🔥 Récupère 5 PV à chaque tour'}},
-    {monster:'Colosse de Lava', icon:'🌋', hp:75, atk:13, type:'p', effect:{t:'startshield', d:'🗿 Commence avec 10 bouclier'}},
-    {monster:'Colosse de Lava', icon:'🌋', hp:75, atk:14, type:'r', effect:{t:'reflect', d:'💎 Renvoie 5 dégâts quand attaqué'}},
-    {monster:'Colosse de Lava', icon:'🌋', hp:75, atk:14, type:'s', effect:{t:'thorns', d:'🌋 Inflige 3 dégâts quand tu joues une carte'}},
-    {monster:'Colosse de Lava', icon:'🌋', hp:75, atk:19, type:'r', effect:{t:'charge', d:'⚡ +5 dégâts s\'il n\'a pas attaqué'}},
-    {monster:'Colosse de Lava', icon:'🌋', hp:75, atk:14, type:'p', effect:{t:'pierce', d:'🏔️ Ignore tes boucliers'}},
-    {monster:'Colosse de Lava', icon:'🌋', hp:75, atk:15, type:'r', effect:{t:'death', d:'💀 Explose pour 15 dégâts en mourant'}},
-    // Ombre Primordiale (68 PV)
-    {monster:'Ombre Primordiale', icon:'🌑', hp:68, atk:13, type:'p', effect:{t:'pierce', d:'🌑 Ignore tous tes boucliers'}},
-    {monster:'Ombre Primordiale', icon:'🌑', hp:68, atk:13, type:'s', effect:{t:'drain', d:'👻 Vole 6 PV à chaque attaque'}},
-    {monster:'Ombre Primordiale', icon:'🌑', hp:68, atk:16, type:'p', effect:{t:'enrage', d:'💀 +3 dégâts par tour passé'}},
-    {monster:'Ombre Primordiale', icon:'🌑', hp:68, atk:13, type:'s', effect:{t:'double', d:'⚡ Attaque deux fois pour 6 dégâts'}},
-    {monster:'Ombre Primordiale', icon:'🌑', hp:68, atk:14, type:'p', effect:{t:'thorns', d:'😱 Inflige 3 dégâts quand tu joues une carte'}},
-    {monster:'Ombre Primordiale', icon:'🌑', hp:68, atk:12, type:'s', effect:{t:'nopick', d:'🩸 Tu ne pioches pas au prochain tour'}},
-    {monster:'Ombre Primordiale', icon:'🌑', hp:68, atk:14, type:'p', effect:{t:'regen', d:'👁️ Récupère 5 PV à chaque tour'}},
-    {monster:'Ombre Primordiale', icon:'🌑', hp:68, atk:13, type:'s', effect:{t:'reflect', d:'💨 Renvoie 5 dégâts quand attaqué'}},
-    {monster:'Ombre Primordiale', icon:'🌑', hp:68, atk:15, type:'p', effect:{t:'berserk', d:'🌑 Double ses dégâts sous 25 PV'}},
-    {monster:'Ombre Primordiale', icon:'🌑', hp:68, atk:13, type:'s', effect:{t:'death', d:'🌑 En mourant : inflige 10 dégâts'}}
+    {monster:'Champion des Abysses', icon:'⚔️', hp:70, atk:13, type:'r', effect:{t:'enrage', d:'+3 dégâts par tour passé'}},
+    {monster:'Champion des Abysses', icon:'⚔️', hp:70, atk:12, type:'s', effect:{t:'armor', d:'Réduit les dégâts reçus de 3'}},
+    {monster:'Champion des Abysses', icon:'⚔️', hp:70, atk:14, type:'r', effect:{t:'double', d:'Attaque deux fois pour 7 dégâts'}},
+    {monster:'Champion des Abysses', icon:'⚔️', hp:70, atk:13, type:'s', effect:{t:'berserk', d:'Double ses dégâts sous 25 PV'}},
+    {monster:'Champion des Abysses', icon:'⚔️', hp:70, atk:13, type:'r', effect:{t:'reflect', d:'Renvoie 5 dégâts quand attaqué'}},
+    {monster:'Champion des Abysses', icon:'⚔️', hp:70, atk:14, type:'p', effect:{t:'regen', d:'Récupère 5 PV à chaque tour'}},
+    {monster:'Champion des Abysses', icon:'⚔️', hp:70, atk:13, type:'s', effect:{t:'charge', d:'+5 dégâts s\'il n\'a pas attaqué'}},
+    {monster:'Champion des Abysses', icon:'⚔️', hp:70, atk:18, type:'r', effect:{t:'first', d:'+8 dégâts à sa première attaque'}},
+    {monster:'Champion des Abysses', icon:'⚔️', hp:70, atk:13, type:'p', effect:{t:'startshield', d:'Commence avec 10 bouclier'}},
+    {monster:'Champion des Abysses', icon:'⚔️', hp:70, atk:16, type:'r', effect:{t:'death', d:'En mourant : inflige 10 dégâts'}},
+    {monster:'Terreur des Brumes', icon:'🌫️', hp:65, atk:12, type:'p', effect:{t:'pierce', d:'Ignore tous tes boucliers'}},
+    {monster:'Terreur des Brumes', icon:'🌫️', hp:65, atk:12, type:'s', effect:{t:'drain', d:'Vole 5 PV à chaque attaque'}},
+    {monster:'Terreur des Brumes', icon:'🌫️', hp:65, atk:11, type:'p', effect:{t:'nopick', d:'Tu perds ta pioche au prochain tour'}},
+    {monster:'Terreur des Brumes', icon:'🌫️', hp:65, atk:12, type:'s', effect:{t:'double', d:'Attaque deux fois pour 6 dégâts'}},
+    {monster:'Terreur des Brumes', icon:'🌫️', hp:65, atk:13, type:'p', effect:{t:'thorns', d:'Inflige 3 dégâts quand tu joues une carte'}},
+    {monster:'Terreur des Brumes', icon:'🌫️', hp:65, atk:12, type:'s', effect:{t:'reflect', d:'Renvoie 4 dégâts quand attaqué'}},
+    {monster:'Terreur des Brumes', icon:'🌫️', hp:65, atk:12, type:'p', effect:{t:'regen', d:'Récupère 4 PV à chaque tour'}},
+    {monster:'Terreur des Brumes', icon:'🌫️', hp:65, atk:14, type:'s', effect:{t:'death', d:'En mourant : inflige 8 dégâts'}},
+    {monster:'Terreur des Brumes', icon:'🌫️', hp:65, atk:12, type:'p', effect:{t:'enrage', d:'+2 dégâts par tour passé'}},
+    {monster:'Terreur des Brumes', icon:'🌫️', hp:65, atk:13, type:'s', effect:{t:'berserk', d:'Double ses dégâts sous 20 PV'}},
+    {monster:'Colosse de Lava', icon:'🌋', hp:75, atk:14, type:'r', effect:{t:'lava', d:'Inflige 4 dégâts à chaque tour'}},
+    {monster:'Colosse de Lava', icon:'🌋', hp:75, atk:15, type:'r', effect:{t:'armor', d:'Réduit les dégâts reçus de 4'}},
+    {monster:'Colosse de Lava', icon:'🌋', hp:75, atk:14, type:'s', effect:{t:'double', d:'Attaque deux fois pour 7 dégâts'}},
+    {monster:'Colosse de Lava', icon:'🌋', hp:75, atk:15, type:'r', effect:{t:'regen', d:'Récupère 5 PV à chaque tour'}},
+    {monster:'Colosse de Lava', icon:'🌋', hp:75, atk:13, type:'p', effect:{t:'startshield', d:'Commence avec 10 bouclier'}},
+    {monster:'Colosse de Lava', icon:'🌋', hp:75, atk:14, type:'r', effect:{t:'reflect', d:'Renvoie 5 dégâts quand attaqué'}},
+    {monster:'Colosse de Lava', icon:'🌋', hp:75, atk:14, type:'s', effect:{t:'thorns', d:'Inflige 3 dégâts quand tu joues une carte'}},
+    {monster:'Colosse de Lava', icon:'🌋', hp:75, atk:19, type:'r', effect:{t:'charge', d:'+5 dégâts s\'il n\'a pas attaqué'}},
+    {monster:'Colosse de Lava', icon:'🌋', hp:75, atk:14, type:'p', effect:{t:'pierce', d:'Ignore tes boucliers'}},
+    {monster:'Colosse de Lava', icon:'🌋', hp:75, atk:15, type:'r', effect:{t:'death', d:'Explose pour 15 dégâts en mourant'}},
+    {monster:'Ombre Primordiale', icon:'🌑', hp:68, atk:13, type:'p', effect:{t:'pierce', d:'Ignore tous tes boucliers'}},
+    {monster:'Ombre Primordiale', icon:'🌑', hp:68, atk:13, type:'s', effect:{t:'drain', d:'Vole 6 PV à chaque attaque'}},
+    {monster:'Ombre Primordiale', icon:'🌑', hp:68, atk:16, type:'p', effect:{t:'enrage', d:'+3 dégâts par tour passé'}},
+    {monster:'Ombre Primordiale', icon:'🌑', hp:68, atk:13, type:'s', effect:{t:'double', d:'Attaque deux fois pour 6 dégâts'}},
+    {monster:'Ombre Primordiale', icon:'🌑', hp:68, atk:14, type:'p', effect:{t:'thorns', d:'Inflige 3 dégâts quand tu joues une carte'}},
+    {monster:'Ombre Primordiale', icon:'🌑', hp:68, atk:12, type:'s', effect:{t:'nopick', d:'Tu ne pioches pas au prochain tour'}},
+    {monster:'Ombre Primordiale', icon:'🌑', hp:68, atk:14, type:'p', effect:{t:'regen', d:'Récupère 5 PV à chaque tour'}},
+    {monster:'Ombre Primordiale', icon:'🌑', hp:68, atk:13, type:'s', effect:{t:'reflect', d:'Renvoie 5 dégâts quand attaqué'}},
+    {monster:'Ombre Primordiale', icon:'🌑', hp:68, atk:15, type:'p', effect:{t:'berserk', d:'Double ses dégâts sous 25 PV'}},
+    {monster:'Ombre Primordiale', icon:'🌑', hp:68, atk:13, type:'s', effect:{t:'death', d:'En mourant : inflige 10 dégâts'}}
   ],
   5: [
-    // Vorthax le Dévoreur (100 PV, Boss)
-    {monster:'Vorthax le Dévoreur', icon:'🐉', hp:100, atk:16, boss:true, type:'r', effect:{t:'drain', d:'🐉 Vole 8 PV à chaque attaque'}},
-    {monster:'Vorthax le Dévoreur', icon:'🐉', hp:100, atk:18, boss:true, type:'s', effect:{t:'lava', d:'🔥 Inflige 8 dégâts à chaque tour'}},
-    {monster:'Vorthax le Dévoreur', icon:'🐉', hp:100, atk:16, boss:true, type:'p', effect:{t:'regen', d:'💚 Récupère 10 PV à chaque tour'}},
-    {monster:'Vorthax le Dévoreur', icon:'🐉', hp:100, atk:20, boss:true, type:'r', effect:{t:'berserk', d:'⚡ Double ses dégâts sous 30 PV'}},
-    {monster:'Vorthax le Dévoreur', icon:'🐉', hp:100, atk:16, boss:true, type:'p', effect:{t:'steal', d:'👑 Vole 10 or si contré'}},
-    {monster:'Vorthax le Dévoreur', icon:'🐉', hp:100, atk:17, boss:true, type:'r', effect:{t:'armor', d:'🛡️ Réduit les dégâts reçus de 5'}},
-    {monster:'Vorthax le Dévoreur', icon:'🐉', hp:100, atk:16, boss:true, type:'s', effect:{t:'pierce', d:'💨 Ignore tous tes boucliers'}},
-    {monster:'Vorthax le Dévoreur', icon:'🐉', hp:100, atk:16, boss:true, type:'p', effect:{t:'thorns', d:'😈 Inflige 5 dégâts quand tu joues une carte'}},
-    {monster:'Vorthax le Dévoreur', icon:'🐉', hp:100, atk:18, boss:true, type:'r', effect:{t:'death', d:'💥 Explose pour 20 dégâts en mourant'}},
-    {monster:'Vorthax le Dévoreur', icon:'🐉', hp:100, atk:17, boss:true, type:'s', effect:{t:'double', d:'🐲 Attaque deux fois pour 8 dégâts'}},
-    // Malachite le Corrompu (90 PV, Boss)
-    {monster:'Malachite le Corrompu', icon:'💚', hp:90, atk:14, boss:true, type:'p', effect:{t:'regen', d:'💚 Récupère 8 PV à chaque tour'}},
-    {monster:'Malachite le Corrompu', icon:'💚', hp:90, atk:15, boss:true, type:'s', effect:{t:'drain', d:'🩸 Vole 6 PV à chaque attaque'}},
-    {monster:'Malachite le Corrompu', icon:'💚', hp:90, atk:14, boss:true, type:'p', effect:{t:'thorns', d:'🌿 Inflige 4 dégâts quand tu joues une carte'}},
-    {monster:'Malachite le Corrompu', icon:'💚', hp:90, atk:15, boss:true, type:'s', effect:{t:'lava', d:'🧪 Inflige 5 dégâts à chaque tour'}},
-    {monster:'Malachite le Corrompu', icon:'💚', hp:90, atk:16, boss:true, type:'p', effect:{t:'armor', d:'👑 Réduit les dégâts reçus de 3'}},
-    {monster:'Malachite le Corrompu', icon:'💚', hp:90, atk:14, boss:true, type:'r', effect:{t:'startshield', d:'🌱 Commence avec 10 bouclier'}},
-    {monster:'Malachite le Corrompu', icon:'💚', hp:90, atk:14, boss:true, type:'s', effect:{t:'double', d:'🦟 Attaque deux fois pour 7 dégâts'}},
-    {monster:'Malachite le Corrompu', icon:'💚', hp:90, atk:14, boss:true, type:'p', effect:{t:'nopick', d:'💀 Tu ne pioches pas au prochain tour'}},
-    {monster:'Malachite le Corrompu', icon:'💚', hp:90, atk:15, boss:true, type:'s', effect:{t:'reflect', d:'🍄 Renvoie 5 dégâts quand attaqué'}},
-    {monster:'Malachite le Corrompu', icon:'💚', hp:90, atk:16, boss:true, type:'p', effect:{t:'death', d:'🌪️ Explose pour 12 dégâts en mourant'}},
-    // Nyx la Faucheuse (95 PV, Boss)
-    {monster:'Nyx la Faucheuse', icon:'💀', hp:95, atk:15, boss:true, type:'s', effect:{t:'first', d:'⚰️ +5 dégâts à sa première attaque'}},
-    {monster:'Nyx la Faucheuse', icon:'💀', hp:95, atk:17, boss:true, type:'p', effect:{t:'drain', d:'🩸 Vole 8 PV à chaque attaque'}},
-    {monster:'Nyx la Faucheuse', icon:'💀', hp:95, atk:14, boss:true, type:'s', effect:{t:'nopick', d:'⏳ Tu ne pioches pas au prochain tour'}},
-    {monster:'Nyx la Faucheuse', icon:'💀', hp:95, atk:16, boss:true, type:'p', effect:{t:'pierce', d:'👻 Ignore tous tes boucliers'}},
-    {monster:'Nyx la Faucheuse', icon:'💀', hp:95, atk:14, boss:true, type:'s', effect:{t:'double', d:'💀 Attaque deux fois pour 7 dégâts'}},
-    {monster:'Nyx la Faucheuse', icon:'💀', hp:95, atk:16, boss:true, type:'p', effect:{t:'regen', d:'🕯️ Récupère 8 PV à chaque tour'}},
-    {monster:'Nyx la Faucheuse', icon:'💀', hp:95, atk:13, boss:true, type:'s', effect:{t:'enrage', d:'😱 +3 dégâts par tour passé'}},
-    {monster:'Nyx la Faucheuse', icon:'💀', hp:95, atk:17, boss:true, type:'r', effect:{t:'berserk', d:'⚡ Double ses dégâts sous 30 PV'}},
-    {monster:'Nyx la Faucheuse', icon:'💀', hp:95, atk:16, boss:true, type:'s', effect:{t:'death', d:'💀 En mourant : inflige 15 dégâts'}},
-    {monster:'Nyx la Faucheuse', icon:'💀', hp:95, atk:15, boss:true, type:'p', effect:{t:'reflect', d:'🌑 Renvoie 6 dégâts quand attaqué'}}
+    {monster:'Vorthax le Dévoreur', icon:'🐉', hp:100, atk:16, boss:true, type:'r', effect:{t:'drain', d:'Vole 8 PV à chaque attaque'}},
+    {monster:'Vorthax le Dévoreur', icon:'🐉', hp:100, atk:18, boss:true, type:'s', effect:{t:'lava', d:'Inflige 8 dégâts à chaque tour'}},
+    {monster:'Vorthax le Dévoreur', icon:'🐉', hp:100, atk:16, boss:true, type:'p', effect:{t:'regen', d:'Récupère 10 PV à chaque tour'}},
+    {monster:'Vorthax le Dévoreur', icon:'🐉', hp:100, atk:20, boss:true, type:'r', effect:{t:'berserk', d:'Double ses dégâts sous 30 PV'}},
+    {monster:'Vorthax le Dévoreur', icon:'🐉', hp:100, atk:16, boss:true, type:'p', effect:{t:'steal', d:'Vole 10 or si contré'}},
+    {monster:'Vorthax le Dévoreur', icon:'🐉', hp:100, atk:17, boss:true, type:'r', effect:{t:'armor', d:'Réduit les dégâts reçus de 5'}},
+    {monster:'Vorthax le Dévoreur', icon:'🐉', hp:100, atk:16, boss:true, type:'s', effect:{t:'pierce', d:'Ignore tous tes boucliers'}},
+    {monster:'Vorthax le Dévoreur', icon:'🐉', hp:100, atk:16, boss:true, type:'p', effect:{t:'thorns', d:'Inflige 5 dégâts quand tu joues une carte'}},
+    {monster:'Vorthax le Dévoreur', icon:'🐉', hp:100, atk:18, boss:true, type:'r', effect:{t:'death', d:'Explose pour 20 dégâts en mourant'}},
+    {monster:'Vorthax le Dévoreur', icon:'🐉', hp:100, atk:17, boss:true, type:'s', effect:{t:'double', d:'Attaque deux fois pour 8 dégâts'}},
+    {monster:'Malachite le Corrompu', icon:'💚', hp:90, atk:14, boss:true, type:'p', effect:{t:'regen', d:'Récupère 8 PV à chaque tour'}},
+    {monster:'Malachite le Corrompu', icon:'💚', hp:90, atk:15, boss:true, type:'s', effect:{t:'drain', d:'Vole 6 PV à chaque attaque'}},
+    {monster:'Malachite le Corrompu', icon:'💚', hp:90, atk:14, boss:true, type:'p', effect:{t:'thorns', d:'Inflige 4 dégâts quand tu joues une carte'}},
+    {monster:'Malachite le Corrompu', icon:'💚', hp:90, atk:15, boss:true, type:'s', effect:{t:'lava', d:'Inflige 5 dégâts à chaque tour'}},
+    {monster:'Malachite le Corrompu', icon:'💚', hp:90, atk:16, boss:true, type:'p', effect:{t:'armor', d:'Réduit les dégâts reçus de 3'}},
+    {monster:'Malachite le Corrompu', icon:'💚', hp:90, atk:14, boss:true, type:'r', effect:{t:'startshield', d:'Commence avec 10 bouclier'}},
+    {monster:'Malachite le Corrompu', icon:'💚', hp:90, atk:14, boss:true, type:'s', effect:{t:'double', d:'Attaque deux fois pour 7 dégâts'}},
+    {monster:'Malachite le Corrompu', icon:'💚', hp:90, atk:14, boss:true, type:'p', effect:{t:'nopick', d:'Tu ne pioches pas au prochain tour'}},
+    {monster:'Malachite le Corrompu', icon:'💚', hp:90, atk:15, boss:true, type:'s', effect:{t:'reflect', d:'Renvoie 5 dégâts quand attaqué'}},
+    {monster:'Malachite le Corrompu', icon:'💚', hp:90, atk:16, boss:true, type:'p', effect:{t:'death', d:'Explose pour 12 dégâts en mourant'}},
+    {monster:'Nyx la Faucheuse', icon:'💀', hp:95, atk:15, boss:true, type:'s', effect:{t:'first', d:'+5 dégâts à sa première attaque'}},
+    {monster:'Nyx la Faucheuse', icon:'💀', hp:95, atk:17, boss:true, type:'p', effect:{t:'drain', d:'Vole 8 PV à chaque attaque'}},
+    {monster:'Nyx la Faucheuse', icon:'💀', hp:95, atk:14, boss:true, type:'s', effect:{t:'nopick', d:'Tu ne pioches pas au prochain tour'}},
+    {monster:'Nyx la Faucheuse', icon:'💀', hp:95, atk:16, boss:true, type:'p', effect:{t:'pierce', d:'Ignore tous tes boucliers'}},
+    {monster:'Nyx la Faucheuse', icon:'💀', hp:95, atk:14, boss:true, type:'s', effect:{t:'double', d:'Attaque deux fois pour 7 dégâts'}},
+    {monster:'Nyx la Faucheuse', icon:'💀', hp:95, atk:16, boss:true, type:'p', effect:{t:'regen', d:'Récupère 8 PV à chaque tour'}},
+    {monster:'Nyx la Faucheuse', icon:'💀', hp:95, atk:13, boss:true, type:'s', effect:{t:'enrage', d:'+3 dégâts par tour passé'}},
+    {monster:'Nyx la Faucheuse', icon:'💀', hp:95, atk:17, boss:true, type:'r', effect:{t:'berserk', d:'Double ses dégâts sous 30 PV'}},
+    {monster:'Nyx la Faucheuse', icon:'💀', hp:95, atk:16, boss:true, type:'s', effect:{t:'death', d:'En mourant : inflige 15 dégâts'}},
+    {monster:'Nyx la Faucheuse', icon:'💀', hp:95, atk:15, boss:true, type:'p', effect:{t:'reflect', d:'Renvoie 6 dégâts quand attaqué'}}
   ]
 };
 
-// Événements
 const EVENTS = [
   {title:'Autel Oublié', icon:'🕯️', text:'Un autel ancien réclame du sang...', options:[
     {label:'Offrir 8 PV contre une carte', action:()=>{S.hp-=8; S.pendingReward=true;}},
     {label:'Partir', action:()=>{}}
   ]},
   {title:'Coffre Mystérieux', icon:'🚪', text:'Un coffre luit dans l\'obscurité...', options:[
-    {label:'L\'ouvrir (50% +40 or, 50% −10 PV)', action:()=>{if(rand(2)){S.gold+=40;S.msg='🎉 +40 or !'}else{S.hp-=10;S.msg='💀 Piège ! −10 PV'}}},
+    {label:'L\'ouvrir (50% +40 or, 50% −10 PV)', action:()=>{if(rand(2)){S.gold+=40;S.msg='+40 or !'}else{S.hp-=10;S.msg='Piège ! −10 PV'}}},
     {label:'Partir', action:()=>{}}
   ]},
   {title:'Fontaine Mystérieuse', icon:'⛲', text:'Une fontaine lumineuse jaillit...', options:[
-    {label:'Boire (50% +15 PV, 50% −5 PV)', action:()=>{if(rand(2)){S.hp=Math.min(S.maxHp,S.hp+15);S.msg='💚 +15 PV !'}else{S.hp-=5;S.msg='🩸 −5 PV...'}}},
-    {label:'Remplir une fiole (+10 or)', action:()=>{S.gold+=10;S.msg='💰 +10 or !'}},
-    {label:'Partir', action:()=>{}}
-  ]},
-  {title:'Marchand Errant', icon:'🛒', text:'Un marchand vous observe avec intérêt...', options:[
-    {label:'Acheter une carte mystery (25 or)', action:()=>{if(S.gold>=25){S.gold-=25;S.pendingReward=true;S.msg='🎴 Carte mystery !'}else S.msg='Pas assez d\'or !'}},
+    {label:'Boire (50% +15 PV, 50% −5 PV)', action:()=>{if(rand(2)){S.hp=Math.min(S.maxHp,S.hp+15);S.msg='+15 PV !'}else{S.hp-=5;S.msg='−5 PV...'}}},
+    {label:'Remplir une fiole (+10 or)', action:()=>{S.gold+=10;S.msg='+10 or !'}},
     {label:'Partir', action:()=>{}}
   ]}
 ];
 
-// ============ ÉTAT DU JEU ============
+// ============ ÉTAT ============
 let S = {};
 
 function startGame() {
   S = {
     hp: 50, maxHp: 50, gold: 20,
     deck: JSON.parse(JSON.stringify(BASE_CARDS)),
-    level: 1,
-    stage: 0,
-    mode: 'map',
-    log: [],
-    pathOptions: []
+    level: 1, stage: 0,
+    mode: 'map', log: [], pathOptions: [],
+    mapNodes: generateDungeonMap()
   };
-  generatePathOptions();
   render();
+}
+
+function generateDungeonMap() {
+  // Génère une map de donjon verticale style Slay the Spire
+  const rows = [];
+  for (let level = 5; level >= 1; level--) {
+    const rowNodes = [];
+    const nodeCount = level === 5 ? 1 : level === 1 ? 2 : 2 + rand(2);
+    for (let i = 0; i < nodeCount; i++) {
+      let type = 'fight';
+      if (level === 5) type = 'boss';
+      else if (level === 4 && i === 0) type = 'elite';
+      else {
+        const types = ['fight', 'fight', 'event', 'shop', 'fountain'];
+        type = types[rand(types.length)];
+      }
+      rowNodes.push({ type, visited: false, available: false });
+    }
+    rows.push({ level, nodes: rowNodes });
+  }
+  // Marquer le premier niveau comme disponible
+  if (rows.length > 0) {
+    rows[rows.length - 1].nodes.forEach(n => n.available = true);
+  }
+  return rows;
 }
 
 function addLog(msg, type='net') {
   S.log.push({msg, type});
-  if (S.log.length > 20) S.log.shift();
+  if (S.log.length > 15) S.log.shift();
 }
 
 function shuffle(a) {
@@ -553,43 +771,25 @@ function shuffle(a) {
   }
   return a;
 }
-
 function randomOf(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 function rand(n) { return Math.floor(Math.random() * n); }
 
-// ============ SYSTÈME DE CHEMINS ============
-function generatePathOptions() {
-  const options = [];
-  const isLastStage = S.stage >= 2;
-
-  if (isLastStage) {
-    options.push({type:'fight', icon:'⚔️', name:'Combat', desc:'Affronte un monstre'});
-    if (S.level >= 3) options.push({type:'elite', icon:'💀', name:'Élite', desc:'Monstre plus fort, meilleure récompense'});
-  } else {
-    const pool = [
-      {type:'fight', icon:'⚔️', name:'Combat', desc:'Affronte un monstre'},
-      {type:'event', icon:'❔', name:'Événement', desc:'Décision risky/reward'},
-      {type:'fountain', icon:'⛲', name:'Fontaine', desc:'Récupère des PV'},
-      {type:'shop', icon:'💰', name:'Boutique', desc:'Achète des cartes'}
-    ];
-    shuffle(pool);
-    options.push(...pool.slice(0, 2 + rand(2)));
-  }
-  S.pathOptions = options;
-}
-
-function choosePath(idx) {
-  const opt = S.pathOptions[idx];
-  if (!opt) return;
-  S.stage++;
-
-  if (opt.type === 'fight' || opt.type === 'elite') {
-    startFight(opt.type === 'elite');
-  } else if (opt.type === 'event') {
+// ============ NAVIGATION MAP ============
+function selectMapNode(rowIdx, nodeIdx) {
+  const row = S.mapNodes[rowIdx];
+  const node = row.nodes[nodeIdx];
+  if (!node.available) return;
+  
+  node.visited = true;
+  node.available = false;
+  
+  if (node.type === 'fight' || node.type === 'elite' || node.type === 'boss') {
+    startFight(node.type === 'elite' || node.type === 'boss');
+  } else if (node.type === 'event') {
     startEvent();
-  } else if (opt.type === 'fountain') {
+  } else if (node.type === 'fountain') {
     useFountain();
-  } else if (opt.type === 'shop') {
+  } else if (node.type === 'shop') {
     startShop();
   }
 }
@@ -597,11 +797,25 @@ function choosePath(idx) {
 function useFountain() {
   const heal = Math.min(18, S.maxHp - S.hp);
   S.hp += heal;
-  S.msg = `⛲ La fontaine te rend ${heal} PV !`;
-  addLog(`⛲ +${heal} PV`, 'win');
+  S.msg = `La fontaine te rend ${heal} PV !`;
+  addLog(`+${heal} PV`, 'win');
+  progressMap();
   S.mode = 'map';
-  generatePathOptions();
   render();
+}
+
+function progressMap() {
+  // Désactiver toutes les options, activer le prochain niveau
+  S.mapNodes.forEach(row => row.nodes.forEach(n => n.available = false));
+  // Trouver le prochain niveau non visité
+  for (let i = S.mapNodes.length - 1; i >= 0; i--) {
+    const row = S.mapNodes[i];
+    const hasUnvisited = row.nodes.some(n => !n.visited);
+    if (hasUnvisited) {
+      row.nodes.forEach(n => { if (!n.visited) n.available = true; });
+      break;
+    }
+  }
 }
 
 function startEvent() {
@@ -611,15 +825,14 @@ function startEvent() {
 }
 
 function chooseEventOption(idx) {
-  const opt = S.currentEvent.options[idx];
-  opt.action();
+  S.currentEvent.options[idx].action();
   if (S.pendingReward) {
     S.loot = shuffle([...LOOT]).slice(0, 3);
     S.mode = 'loot';
     S.pendingReward = false;
   } else {
+    progressMap();
     S.mode = 'map';
-    generatePathOptions();
   }
   render();
 }
@@ -636,13 +849,13 @@ function buyItem(idx) {
   S.gold -= item.price;
   S.deck.push({n:item.n, t:item.t, c:item.c, d:item.d, b:item.b, w:item.w, k:item.k});
   S.shopItems.splice(idx, 1);
-  addLog(`💰 Acheté : ${item.n} (−${item.price} or)`, 'win');
+  addLog(`Acheté : ${item.n}`, 'win');
   render();
 }
 
 function leaveShop() {
+  progressMap();
   S.mode = 'map';
-  generatePathOptions();
   render();
 }
 
@@ -651,18 +864,18 @@ function startFight(isElite = false) {
   const levelCards = MONSTER_CARDS[S.level];
   const monsterNames = [...new Set(levelCards.map(c => c.monster))];
   let chosenMonster = randomOf(monsterNames);
-
+  
   if (isElite && S.level < 5) {
     const higherCards = MONSTER_CARDS[S.level + 1];
     const higherNames = [...new Set(higherCards.map(c => c.monster))];
     chosenMonster = randomOf(higherNames);
   }
-
+  
   let sourceCards = levelCards.filter(c => c.monster === chosenMonster);
   if (sourceCards.length === 0) {
     sourceCards = MONSTER_CARDS[Math.min(S.level + 1, 5)].filter(c => c.monster === chosenMonster);
   }
-
+  
   S.foe = {
     name: chosenMonster,
     icon: sourceCards[0].icon,
@@ -675,22 +888,20 @@ function startFight(isElite = false) {
     deck: shuffle([...sourceCards]),
     disc: []
   };
-
+  
   S.draw = shuffle([...S.deck]);
   S.disc = [];
   S.hand = [];
   S.energy = 3;
   S.shield = 0;
   S.last = null;
-  S.count = 0;
   S.mode = 'fight';
   S.log = [];
   S.turn = 1;
   S.currentMonsterCard = null;
   S.firstAttackDone = false;
-
-  addLog(`👹 ${S.foe.name}${isElite ? ' (Élite)' : ''} apparaît !`, 'net');
-
+  
+  addLog(`${S.foe.name} apparaît !`, 'net');
   monsterDrawCard();
   applyStartEffects();
   drawCards(5);
@@ -698,12 +909,11 @@ function startFight(isElite = false) {
 }
 
 function applyStartEffects() {
-  // Appliquer les effets de début de combat de la première carte piochée
   if (!S.currentMonsterCard) return;
   const e = S.currentMonsterCard.effect;
   if (e.t === 'startshield') {
     S.foe.shield += 5;
-    addLog(`🛡️ ${S.foe.name} commence avec 5 bouclier !`, 'net');
+    addLog(`${S.foe.name} commence avec 5 bouclier !`, 'net');
   }
 }
 
@@ -715,7 +925,7 @@ function monsterDrawCard() {
   if (S.foe.deck.length > 0) {
     S.currentMonsterCard = S.foe.deck.pop();
     S.sign = S.currentMonsterCard.type;
-    addLog(`🃏 ${S.foe.name} pioche : ${TYPES[S.sign].icon} ${TYPES[S.sign].name} — ${S.currentMonsterCard.effect.d}`, 'net');
+    addLog(`${S.foe.name} pioche : ${TYPES[S.sign].name} — ${S.currentMonsterCard.effect.d}`, 'net');
   }
 }
 
@@ -738,32 +948,29 @@ function getAdvantage(cardType) {
 function playCard(idx) {
   const card = S.hand[idx];
   if (S.mode !== 'fight' || card.c > S.energy) return;
-
-  // Animation 3D de la carte jouée
-  const cardEl = document.querySelectorAll('.card')[idx];
-  if (cardEl) cardEl.classList.add('playing');
-
+  
+  const cardEl = document.querySelectorAll('.game-card')[idx];
+  if (cardEl) cardEl.classList.add('card-playing');
+  
   const adv = getAdvantage(card.t);
   const combo = adv !== 'lose' && card.t === 's' && S.last === 's';
-
+  
   S.energy -= card.c;
   S.hand.splice(idx, 1);
   S.disc.push(card);
-
+  
   let dmg = card.d + (combo ? (card.k || 0) : 0);
   if (adv === 'win') dmg += 2;
   if (adv === 'lose') dmg -= 2;
   dmg = Math.max(0, dmg);
-
+  
   const e = S.currentMonsterCard.effect;
-
-  // Réduction de dégâts (armor)
+  
   if (e.t === 'armor') {
     const reduction = S.foe.name.includes('Golem') ? 3 : S.foe.name.includes('Colosse') ? 4 : S.foe.name.includes('Vorthax') ? 5 : 2;
     dmg = Math.max(1, dmg - reduction);
   }
-
-  // Appliquer les dégâts au monstre (ou à son bouclier d'abord)
+  
   let remainingDmg = dmg;
   if (S.foe.shield > 0) {
     const absorbed = Math.min(S.foe.shield, remainingDmg);
@@ -771,14 +978,14 @@ function playCard(idx) {
     remainingDmg -= absorbed;
   }
   S.foe.hp -= remainingDmg;
-
+  
   let msg = '';
-  if (adv === 'win') msg += `✅ Avantage ! +2 dégâts. `;
-  if (adv === 'lose') msg += `❌ Contré ! −2 dégâts. `;
-  if (adv === 'net') msg += `➖ Neutre. `;
-  if (combo) msg += `⚡ Combo ! `;
+  if (adv === 'win') msg += `Avantage ! +2 dégâts. `;
+  if (adv === 'lose') msg += `Contré ! −2 dégâts. `;
+  if (adv === 'net') msg += `Neutre. `;
+  if (combo) msg += `Combo ! `;
   msg += `${dmg} dégâts.`;
-
+  
   if (adv === 'lose') {
     S.hp -= 2;
     msg += ` Tu subis 2 dégâts.`;
@@ -788,148 +995,115 @@ function playCard(idx) {
     }
     if (e.t === 'counterattack') { S.hp -= 5; msg += ` Contre-attaque : −5 PV !`; }
   }
-
+  
   if (adv !== 'lose') {
-    if (card.b) { S.shield += card.b; msg += ` 🛡️ +${card.b} bouclier.`; }
-    if (card.w) { drawCards(card.w); msg += ` 📖 Pioche ${card.w}.`; }
+    if (card.b) { S.shield += card.b; msg += ` +${card.b} bouclier.`; }
+    if (card.w) { drawCards(card.w); msg += ` Pioche ${card.w}.`; }
   }
-
-  // Effets quand le monstre est attaqué
+  
   if (e.t === 'reflect') {
     const reflectDmg = S.foe.name.includes('Golem') ? 3 : S.foe.name.includes('Colosse') ? 5 : S.foe.name.includes('Vorthax') ? 6 : 2;
     S.hp -= reflectDmg;
-    msg += ` 🔷 Renvoi : −${reflectDmg} PV.`;
+    msg += ` Renvoi : −${reflectDmg} PV.`;
   }
   if (e.t === 'thorns') {
     const thornDmg = S.foe.boss ? 4 : S.foe.name.includes('Colosse') ? 3 : 2;
     S.hp -= thornDmg;
-    msg += ` 📖Épines : −${thornDmg} PV.`;
+    msg += ` Épines : −${thornDmg} PV.`;
   }
-
+  
   S.msg = msg;
   addLog(msg, adv);
-
-  // Effets visuels
+  
   setTimeout(() => {
-    showDamageNumber(dmg, 'foe');
-    if (combo) showComboBurst();
-    if (adv === 'lose' || e.t === 'reflect' || e.t === 'thorns') {
-      showDamageNumber(2 + (e.t === 'reflect' ? 2 : 0) + (e.t === 'thorns' ? 2 : 0), 'player', true);
-    }
-    if (card.b) showDamageNumber(card.b, 'player', false, true);
+    if (dmg > 0) showDamageNumber(dmg, false);
+    if (adv === 'lose') showDamageNumber(2, true);
   }, 200);
-
+  
   if (S.hp <= 0) return endGame(false);
   if (S.foe.hp <= 0) return winFight();
-
+  
   S.last = card.t;
-  S.count++;
   S.firstAttackDone = true;
   render();
 }
 
-function showDamageNumber(amount, target, isPlayerDamage = false, isShield = false) {
-  if (amount <= 0) return;
-  const container = document.querySelector(target === 'foe' ? '.monster-display' : '.box:has(.stat)');
-  if (!container) return;
+function showDamageNumber(amount, isPlayer) {
+  const arena = document.querySelector('.battle-arena');
+  if (!arena) return;
   const num = document.createElement('div');
-  num.className = 'damage-number' + (isShield ? ' shield' : isPlayerDamage ? '' : ' heal');
-  num.textContent = (isShield ? '🛡️+' : isPlayerDamage ? '−' : '−') + amount;
-  num.style.left = '50%';
-  num.style.top = '20%';
-  container.style.position = 'relative';
-  container.appendChild(num);
+  num.className = 'dmg-float';
+  num.textContent = (isPlayer ? '−' : '−') + amount;
+  num.style.color = isPlayer ? '#ff4444' : '#ffaa44';
+  num.style.left = isPlayer ? '25%' : '70%';
+  num.style.top = '30%';
+  arena.appendChild(num);
   setTimeout(() => num.remove(), 800);
-}
-
-function showComboBurst() {
-  const container = document.querySelector('.monster-display');
-  if (!container) return;
-  const burst = document.createElement('div');
-  burst.className = 'combo-burst';
-  burst.textContent = '⚡';
-  burst.style.left = '50%';
-  burst.style.top = '30%';
-  container.style.position = 'relative';
-  container.appendChild(burst);
-  setTimeout(() => burst.remove(), 600);
 }
 
 function endTurn() {
   if (S.mode !== 'fight') return;
-
+  
   const e = S.currentMonsterCard.effect;
   let atk = S.foe.atk;
-
-  // Modificateurs de dégâts
+  
   if (e.t === 'first' && !S.firstAttackDone) atk += S.foe.name.includes('Champion') ? 8 : S.foe.name.includes('Gobelin') ? 5 : 3;
   if (e.t === 'rage' && S.foe.hp < S.foe.maxHp / 2) atk += 3;
   if (e.t === 'enrage') atk += (S.turn - 1) * (S.foe.boss ? 3 : 2);
   if (e.t === 'berserk' && S.foe.hp < (S.foe.boss ? 30 : 20)) atk *= 2;
   if (e.t === 'charge' && !S.firstAttackDone) atk += 5;
-
-  // Attaque du monstre (dégâts fixes)
+  
   let totalDamage = 0;
   if (e.t === 'double') {
     const perHit = Math.floor(atk / 2);
-    let hit1 = Math.max(0, perHit - S.shield);
-    let hit2 = Math.max(0, perHit - S.shield);
-    totalDamage = hit1 + hit2;
+    totalDamage = Math.max(0, perHit - S.shield) * 2;
     S.hp -= totalDamage;
-    addLog(`⚔️ ${S.foe.name} attaque deux fois : −${totalDamage} PV !`, 'lose');
+    addLog(`${S.foe.name} attaque deux fois : −${totalDamage} PV !`, 'lose');
   } else {
     let hit = Math.max(0, atk - S.shield);
-    if (e.t === 'pierce') {
-      hit = atk;
-    }
+    if (e.t === 'pierce') hit = atk;
     totalDamage = hit;
     S.hp -= hit;
-    addLog(`⚔️ ${S.foe.name} inflige ${hit} dégâts fixes !`, 'lose');
+    addLog(`${S.foe.name} inflige ${hit} dégâts !`, 'lose');
   }
-
-  // Animation de dégâts au joueur
+  
   if (totalDamage > 0) {
-    setTimeout(() => {
-      const playerBox = document.querySelector('.box:has(.energy)');
-      if (playerBox) {
-        playerBox.classList.add('hit-shake', 'hit-flash');
-        setTimeout(() => playerBox.classList.remove('hit-shake', 'hit-flash'), 400);
-      }
-      showDamageNumber(totalDamage, 'player', true);
-    }, 100);
+    const arena = document.querySelector('.battle-arena');
+    if (arena) {
+      arena.classList.add('shake');
+      setTimeout(() => arena.classList.remove('shake'), 300);
+    }
+    showDamageNumber(totalDamage, true);
   }
-
-  // Effets de fin de tour du monstre
+  
   if (e.t === 'regen') {
     const heal = S.foe.boss ? 10 : S.foe.name.includes('Hydre') ? 3 : S.foe.name.includes('Champion') ? 5 : 4;
     S.foe.hp = Math.min(S.foe.maxHp, S.foe.hp + heal);
-    addLog(`💚 ${S.foe.name} récupère ${heal} PV !`, 'net');
+    addLog(`${S.foe.name} récupère ${heal} PV !`, 'net');
   }
   if (e.t === 'shield') {
-    const shieldAmt = S.foe.name.includes('Golem') ? 5 : S.foe.name.includes('Gobelin') ? 3 : 3;
+    const shieldAmt = S.foe.name.includes('Golem') ? 5 : 3;
     S.foe.shield += shieldAmt;
-    addLog(`🛡️ ${S.foe.name} gagne ${shieldAmt} bouclier !`, 'net');
+    addLog(`${S.foe.name} gagne ${shieldAmt} bouclier !`, 'net');
   }
   if (e.t === 'lava') {
-    const lavaDmg = S.foe.boss ? 8 : S.foe.name.includes('Drake') ? 4 : S.foe.name.includes('Hydre') ? 3 : 3;
+    const lavaDmg = S.foe.boss ? 8 : 4;
     S.hp -= lavaDmg;
-    addLog(`🔥 ${S.foe.name} inflige ${lavaDmg} dégâts de lava !`, 'lose');
+    addLog(`Lava : −${lavaDmg} PV !`, 'lose');
   }
   if (e.t === 'drain') {
     const drainAmt = S.foe.boss ? 8 : 4;
     S.hp = Math.max(0, S.hp - drainAmt);
     S.foe.hp = Math.min(S.foe.maxHp, S.foe.hp + drainAmt);
-    addLog(`🩸 ${S.foe.name} draine ${drainAmt} PV !`, 'lose');
+    addLog(`${S.foe.name} draine ${drainAmt} PV !`, 'lose');
   }
-
+  
   if (S.hp <= 0) return endGame(false);
-
-  // Monstre pioche nouvelle carte
+  
   S.foe.disc.push(S.currentMonsterCard);
   monsterDrawCard();
   applyStartEffects();
-
-  // Préparer prochain tour joueur
+  
   S.disc.push(...S.hand);
   S.hand = [];
   S.energy = 3;
@@ -937,32 +1111,32 @@ function endTurn() {
   S.last = null;
   S.turn++;
   S.firstAttackDone = false;
-
+  
   if (e.t === 'nopick') {
-    addLog('🔮 Tu ne pioches pas ce tour !', 'lose');
+    addLog('Tu ne pioches pas ce tour !', 'lose');
   } else {
     drawCards(5);
   }
-
-  S.msg = `Tour ${S.turn} — ${S.foe.name} a pioché : ${TYPES[S.sign].icon} ${TYPES[S.sign].name}`;
+  
+  S.msg = `Tour ${S.turn} — ${S.foe.name} : ${TYPES[S.sign].name}`;
   render();
 }
 
 function winFight() {
-  // Effet death : explose en mourant
   const e = S.currentMonsterCard.effect;
   if (e.t === 'death') {
-    const deathDmg = S.foe.boss ? 15 : S.foe.name.includes('Colosse') ? 15 : S.foe.name.includes('Golem') ? 8 : 5;
+    const deathDmg = S.foe.boss ? 15 : 5;
     S.hp -= deathDmg;
-    addLog(`💥 ${S.foe.name} explose en mourant : −${deathDmg} PV !`, 'lose');
+    addLog(`${S.foe.name} explose : −${deathDmg} PV !`, 'lose');
     if (S.hp <= 0) return endGame(false);
   }
-
+  
   S.mode = 'reward';
   const gold = 20 + rand(11) + (S.foe.elite ? 20 : 0);
   S.gold += gold;
   S.hp = Math.min(S.maxHp, S.hp + 5);
-  addLog(`🏆 Victoire ! +${gold} or, +5 PV`, 'win');
+  addLog(`Victoire ! +${gold} or, +5 PV`, 'win');
+  progressMap();
   render();
 }
 
@@ -984,60 +1158,66 @@ function nextLevel() {
 }
 
 function takeLoot(idx) {
-  if (idx >= 0 && S.loot[idx]) {
-    S.deck.push(S.loot[idx]);
-  }
+  if (idx >= 0 && S.loot[idx]) S.deck.push(S.loot[idx]);
   S.mode = 'map';
-  generatePathOptions();
   render();
 }
 
 function afterFight() {
-  if (S.stage >= 2) {
-    nextLevel();
+  if (S.level >= 5 && S.mapNodes.every(r => r.nodes.every(n => n.visited || n.type !== 'boss'))) {
+    S.mode = 'victory';
   } else {
     S.mode = 'map';
-    generatePathOptions();
-    render();
   }
+  render();
 }
 
 // ============ RENDU ============
-function barHTML(current, max, previousCurrent = null) {
-  const hpPercent = Math.max(0, Math.min(100, current / max * 100));
-  const showGhost = previousCurrent !== null && previousCurrent > current;
-  const ghostPercent = showGhost ? Math.max(0, Math.min(100, previousCurrent / max * 100)) : hpPercent;
-  return `<div class="bar">
-    ${showGhost ? `<div class="ghost-fill" style="--from:${ghostPercent}%;--to:${hpPercent}%"></div>` : ''}
-    <div class="fill hp" style="width:${hpPercent}%"></div>
+function hpBarHTML(current, max) {
+  const pct = Math.max(0, Math.min(100, current / max * 100));
+  return `<div class="hp-bar">
+    <div class="fill" style="width:${pct}%"></div>
     <span>${Math.max(0, current)} / ${max}</span>
   </div>`;
 }
 
 function shieldBarHTML(shield, max) {
   if (shield <= 0) return '';
-  const shPercent = Math.max(0, Math.min(100, shield / max * 100));
-  return `<div class="shield-bar">
-    <div class="fill" style="width:${shPercent}%"></div>
-    <span>🛡️ ${shield} bouclier</span>
+  const pct = Math.max(0, Math.min(100, shield / max * 100));
+  return `<div class="shield-bar"><div class="fill" style="width:${pct}%"></div></div>`;
+}
+
+function gameCardHTML(card, idx, playable, showAdv = false) {
+  const t = TYPES[card.t];
+  const adv = showAdv && S.mode === 'fight' ? getAdvantage(card.t) : null;
+  const advBadge = adv ? `<div class="card-adv-badge adv-${adv}">${adv === 'win' ? '+2' : adv === 'lose' ? '−2' : '0'}</div>` : '';
+  const stats = [];
+  if (card.d) stats.push(`<span class="card-stat">⚔️${card.d}</span>`);
+  if (card.b) stats.push(`<span class="card-stat">🛡️+${card.b}</span>`);
+  if (card.w) stats.push(`<span class="card-stat">📖${card.w}</span>`);
+  if (card.k) stats.push(`<span class="card-stat">⚡+${card.k}</span>`);
+  return `<div class="game-card ${card.t} ${playable ? '' : 'disabled'}" onclick="${playable ? `playCard(${idx})` : ''}">
+    <div class="card-cost">${card.c}</div>
+    <div class="card-art">${t.icon}</div>
+    <div class="card-name">${card.n}</div>
+    <div class="card-type-badge type-${card.t}">${t.name}</div>
+    <div class="card-stats">${stats.join('')}</div>
+    ${advBadge}
   </div>`;
 }
 
-function cardHTML(card, idx, playable, showAdv = false) {
-  const t = TYPES[card.t];
-  const adv = showAdv && S.mode === 'fight' ? getAdvantage(card.t) : null;
-  const advBadge = adv ? `<div class="c-adv adv-${adv}">${adv === 'win' ? '✅ +2' : adv === 'lose' ? '❌ −2' : '➖ 0'}</div>` : '';
-  const stats = [];
-  if (card.d) stats.push(`⚔️${card.d}`);
-  if (card.b) stats.push(`🛡️+${card.b}`);
-  if (card.w) stats.push(`📖${card.w}`);
-  if (card.k) stats.push(`⚡+${card.k}`);
-  return `<div class="card card-3d ${card.t} ${playable ? '' : 'disabled'}" onclick="${playable ? `playCard(${idx})` : ''}">
-    <div class="c-cost">${card.c}</div>
-    <div class="c-icon">${t.icon}</div>
-    <div class="c-name">${card.n}</div>
-    <div class="c-stats">${stats.join(' ')}</div>
-    ${advBadge}
+function monsterCardHTML() {
+  if (!S.currentMonsterCard) return '';
+  const c = S.currentMonsterCard;
+  const t = TYPES[c.type];
+  return `<div class="monster-card" style="border-color:${t.color}">
+    <div class="mc-header" style="color:${t.color}">${S.foe.name}</div>
+    <div class="mc-body">
+      <div class="mc-type-icon">${t.icon}</div>
+      <div class="mc-type-name" style="color:${t.color}">${t.name}</div>
+      <div class="mc-dmg">⚔️ ${S.foe.atk} dégâts</div>
+      <div class="mc-effect">${c.effect.d}</div>
+    </div>
   </div>`;
 }
 
@@ -1046,233 +1226,206 @@ function energyHTML() {
   for (let i = 0; i < 3; i++) {
     orbs += `<div class="energy-orb ${i >= S.energy ? 'empty' : ''}"></div>`;
   }
-  return `<div class="energy">${orbs}</div>`;
+  return `<div class="energy-display">${orbs}<span style="margin-left:8px">${S.energy}/3</span></div>`;
 }
 
 function levelTrackHTML() {
-  let dots = '';
+  let pips = '';
   for (let i = 1; i <= 5; i++) {
     const cls = i < S.level ? 'done' : i === S.level ? 'active' : '';
-    const icon = i === 5 ? '👑' : '⭐';
-    dots += `<div class="level-dot ${cls}">${icon}</div>`;
+    pips += `<div class="level-pip ${cls}">${i === 5 ? '👑' : i}</div>`;
   }
-  return `<div class="level-track">${dots}</div>`;
+  return `<div class="level-track">${pips}</div>`;
 }
 
 function logHTML() {
   if (!S.log || S.log.length === 0) return '';
-  return `<div class="log">${S.log.map(l => `<p class="${l.type}">${l.msg}</p>`).join('')}</div>`;
+  return `<div class="combat-log">${S.log.map(l => `<p class="log-${l.type}">${l.msg}</p>`).join('')}</div>`;
 }
 
-function monsterCardFullHTML() {
-  if (!S.currentMonsterCard) return '';
-  const c = S.currentMonsterCard;
-  const t = TYPES[c.type];
-  return `<div class="monster-card-full monster-card-3d" style="border-color:${t.color}">
-    <div class="mc-type">${t.icon}</div>
-    <div class="mc-type-name" style="color:${t.color}">${t.name}</div>
-    <div class="mc-dmg">⚔️ ${S.foe.atk} dégâts fixes</div>
-    <div class="mc-effect">${c.effect.d}</div>
+function headerHTML() {
+  return `<div class="game-header">
+    <div class="game-title">⚔️ Les Trois Arcanes</div>
+    <div class="player-stats">
+      <div class="stat-item"><span class="stat-icon">❤️</span><span>${Math.max(0, S.hp)}/${S.maxHp}</span></div>
+      <div class="stat-item"><span class="stat-icon">💰</span><span>${S.gold}</span></div>
+      <div class="stat-item"><span class="stat-icon">🃏</span><span>${S.deck.length}</span></div>
+    </div>
   </div>`;
+}
+
+function dungeonMapHTML() {
+  let html = '<div class="dungeon-map">';
+  S.mapNodes.forEach((row, rowIdx) => {
+    html += '<div class="map-row">';
+    row.nodes.forEach((node, nodeIdx) => {
+      const icons = { fight: '⚔️', event: '❔', shop: '💰', fountain: '⛲', elite: '💀', boss: '👑' };
+      const labels = { fight: 'Combat', event: 'Événement', shop: 'Boutique', fountain: 'Fontaine', elite: 'Élite', boss: 'Boss' };
+      let cls = 'map-node ' + node.type;
+      if (node.visited) cls += ' visited';
+      else if (node.available) cls += ' available';
+      else cls += ' locked';
+      html += `<div class="${cls}" onclick="selectMapNode(${rowIdx}, ${nodeIdx})">
+        <div class="node-icon">${icons[node.type]}</div>
+        <div class="node-label">${labels[node.type]}</div>
+      </div>`;
+    });
+    html += '</div>';
+    if (rowIdx < S.mapNodes.length - 1) html += '<div class="map-connector"></div>';
+  });
+  html += '</div>';
+  return html;
 }
 
 function render() {
   const g = document.getElementById('game');
-
-  // Tracker les valeurs précédentes pour l'effet de drain
-  const prevHp = S._lastHp;
-  const prevFoeHp = S._lastFoeHp;
-  S._lastHp = S.hp;
-  if (S.foe) S._lastFoeHp = S.foe.hp;
-
+  
   if (S.mode === 'start' || !S.mode) {
     g.innerHTML = `
-      <h1>⚔️ Les Trois Arcanes ⚔️</h1>
-      <div class="box center">
-        <div class="big-icon">🗺️</div>
-        <h2>Jeu de cartes roguelike tactique</h2>
-        <p>Choisis ton chemin, affronte les monstres,<br>et bats les 5 niveaux !</p>
-        <button class="btn" onclick="startGame()">▶️ Commencer l'aventure</button>
+      ${headerHTML()}
+      <div style="text-align:center;padding:60px 20px">
+        <div style="font-size:5rem;margin-bottom:20px">⚔️</div>
+        <h1 style="color:var(--gold);font-size:2.5rem;margin-bottom:10px">Les Trois Arcanes</h1>
+        <p style="color:var(--text-dim);font-size:1.1rem;margin-bottom:30px">Un roguelike de cartes pierre-papier-ciseaux</p>
+        <button class="btn btn-primary" onclick="startGame()">Commencer l'aventure</button>
       </div>
-      <div class="box">
-        <h3>📖 Fonctionnalités</h3>
-        <p>🗺️ <b>Choix de chemins</b> : combats, événements, fontaines, boutiques</p>
-        <p>🃏 <b>Cartes monstres typées</b> : type + effet + dégâts fixes visibles</p>
-        <p>⚔️ <b>Dégâts fixes</b> : pas de hasard, tout est calculable</p>
-        <p>🛡️ <b>Bouclier bleu</b> : barre bleue séparée pour tes protections</p>
-        <p style="margin-top:10px;color:#4ade80;font-size:0.9rem">✅ Tous les effets des monstres sont fonctionnels et testés</p>
+      <div style="max-width:500px;margin:0 auto;background:var(--bg-panel);border:1px solid var(--border);border-radius:8px;padding:20px">
+        <h3 style="color:var(--gold);margin-bottom:15px">Comment jouer</h3>
+        <p style="margin:8px 0;color:var(--text-dim)">• Choisis ton chemin sur la carte du donjon</p>
+        <p style="margin:8px 0;color:var(--text-dim)">• Joue des cartes pour battre les monstres</p>
+        <p style="margin:8px 0;color:var(--text-dim)">• ⛰️ Pierre bat 🗡️ Ciseaux, 📜 Papier bat ⛰️ Pierre, 🗡️ Ciseaux bat 📜 Papier</p>
+        <p style="margin:8px 0;color:var(--text-dim)">• Avantage : +2 dégâts | Contré : −2 dégâts et −2 PV</p>
       </div>`;
     return;
   }
-
+  
   if (S.mode === 'map') {
     g.innerHTML = `
-      <h1>⚔️ Les Trois Arcanes</h1>
+      ${headerHTML()}
       ${levelTrackHTML()}
-      <div class="box center">
-        <h2>Niveau ${S.level} / 5 — Étape ${S.stage + 1}</h2>
-        <p>❤️ ${S.hp}/${S.maxHp} PV &nbsp; 💰 ${S.gold} or &nbsp; 🃏 ${S.deck.length} cartes</p>
-        ${shieldBarHTML(S.shield, S.maxHp)}
-      </div>
-      <h3 style="text-align:center;margin:15px 0">Choisis ton prochain chemin :</h3>
-      <div class="path-grid">
-        ${S.pathOptions.map((opt, i) => `
-          <div class="path-node ${opt.type}" onclick="choosePath(${i})">
-            <div class="p-icon">${opt.icon}</div>
-            <div class="p-name">${opt.name}</div>
-            <div class="p-desc">${opt.desc}</div>
-          </div>`).join('')}
-      </div>
+      <h2 style="text-align:center;color:var(--gold);margin:15px 0">Niveau ${S.level} / 5</h2>
+      ${dungeonMapHTML()}
       ${logHTML()}`;
     return;
   }
-
+  
   if (S.mode === 'event') {
     const ev = S.currentEvent;
     g.innerHTML = `
-      <h1>❔ Événement</h1>
-      ${levelTrackHTML()}
-      <div class="event-box">
-        <h3>${ev.icon} ${ev.title}</h3>
-        <p style="margin:10px 0">${ev.text}</p>
-        ${ev.options.map((opt, i) => `<button class="btn event-option" onclick="chooseEventOption(${i})">${opt.label}</button>`).join('')}
-      </div>
-      <div class="box center">
-        <p>❤️ ${S.hp}/${S.maxHp} PV &nbsp; 💰 ${S.gold} or</p>
-        ${shieldBarHTML(S.shield, S.maxHp)}
+      ${headerHTML()}
+      <div style="max-width:500px;margin:40px auto">
+        <div style="background:var(--bg-panel);border:2px solid var(--gold);border-radius:12px;padding:25px;text-align:center">
+          <div style="font-size:3rem;margin-bottom:15px">${ev.icon}</div>
+          <h2 style="color:var(--gold);margin-bottom:15px">${ev.title}</h2>
+          <p style="color:var(--text-dim);margin-bottom:25px;font-size:1.1rem">${ev.text}</p>
+          ${ev.options.map((opt, i) => `<button class="btn btn-secondary" style="display:block;width:100%;margin:10px 0" onclick="chooseEventOption(${i})">${opt.label}</button>`).join('')}
+        </div>
       </div>`;
     return;
   }
-
+  
   if (S.mode === 'shop') {
     g.innerHTML = `
-      <h1>💰 Boutique</h1>
-      ${levelTrackHTML()}
-      <div class="box center">
-        <p>💰 Tu as ${S.gold} or</p>
-        <p style="color:#888;font-size:0.9rem">Chaque carte coûte 35 or</p>
+      ${headerHTML()}
+      <h2 style="text-align:center;color:var(--green);margin:20px 0">💰 Boutique</h2>
+      <p style="text-align:center;color:var(--text-dim);margin-bottom:20px">Tu as ${S.gold} or — Cartes à 35 or</p>
+      <div class="cards-container">
+        ${S.shopItems.map((item, i) => `
+          <div class="game-card ${item.t}" style="cursor:default">
+            <div class="card-cost">${item.c}</div>
+            <div class="card-art">${TYPES[item.t].icon}</div>
+            <div class="card-name">${item.n}</div>
+            <div class="card-type-badge type-${item.t}">${TYPES[item.t].name}</div>
+            <button class="btn btn-primary" style="margin:8px;padding:8px;font-size:0.8rem" onclick="buyItem(${i})" ${S.gold < item.price ? 'disabled' : ''}>${item.price} or</button>
+          </div>`).join('')}
       </div>
-      ${S.shopItems.length === 0 ? '<div class="box center"><p>Plus de cartes en stock !</p></div>' : ''}
-      ${S.shopItems.map((item, i) => `
-        <div class="shop-item">
-          <div>
-            <b style="color:${TYPES[item.t].color}">${TYPES[item.t].icon} ${item.n}</b>
-            <div style="font-size:0.8rem;color:#888">⚔️${item.d || 0} ${item.b ? `🛡️+${item.b}` : ''} ${item.w ? `📖${item.w}` : ''} ${item.k ? `⚡+${item.k}` : ''}</div>
-          </div>
-          <button class="btn btn-green" onclick="buyItem(${i})" ${S.gold < item.price ? 'disabled' : ''}>${item.price} or</button>
-        </div>`).join('')}
-      <div class="center">
-        <button class="btn" onclick="leaveShop()">Quitter la boutique</button>
+      <div style="text-align:center;margin:20px">
+        <button class="btn btn-secondary" onclick="leaveShop()">Quitter</button>
       </div>`;
     return;
   }
-
+  
   if (S.mode === 'fight') {
     const F = S.foe;
-    const postureHTML = `<div class="posture ${S.sign}">${TYPES[S.sign].icon} ${TYPES[S.sign].name}</div>`;
-    
-    // Choisir l'animation selon le type de monstre
-    let iconAnim = '';
-    if (F.boss) iconAnim = 'float';
-    else if (F.elite) iconAnim = 'pulse';
-    else if (F.name.includes('Spectre') || F.name.includes('Ombre') || F.name.includes('Brume')) iconAnim = 'float';
-    else if (F.name.includes('Golem') || F.name.includes('Colosse')) iconAnim = 'sway';
-    else iconAnim = '';
-    
-    const displayClass = F.boss ? 'boss' : F.elite ? 'elite' : '';
-
+    const hpLow = F.hp < F.maxHp * 0.3;
     g.innerHTML = `
-      <h1 style="font-size:1.3rem">Niveau ${S.level} ${S.level === 5 ? '👑' : '⭐'} ${F.elite ? '💀 Élite' : ''}</h1>
+      ${headerHTML()}
       ${levelTrackHTML()}
-
-      <div class="box monster-display pixel-bg monster-display-3d ${displayClass} scene-3d">
-        <div class="monster-icon ${iconAnim}" style="position:relative;display:inline-block">${F.icon}</div>
-        <div class="monster-name">${F.name} ${F.boss ? '👑' : ''}</div>
-        ${barHTML(F.hp, F.maxHp, prevFoeHp)}
-        ${shieldBarHTML(F.shield, F.maxHp)}
-        <div style="margin:10px 0" class="scene-3d">
-          ${monsterCardFullHTML()}
+      <div class="battle-arena">
+        <div class="fighter" style="align-items:center">
+          <div class="fighter-icon">${F.icon}</div>
+          <div class="fighter-name" style="color:#f87171">${F.name} ${F.boss ? '👑' : ''}</div>
+          <div style="width:180px">${hpBarHTML(F.hp, F.maxHp)}${shieldBarHTML(F.shield, F.maxHp)}</div>
+          ${monsterCardHTML()}
+          <div class="posture-display posture-${S.sign}">${TYPES[S.sign].icon} ${TYPES[S.sign].name}</div>
         </div>
-        ${postureHTML}
-        <div style="margin:8px 0;padding:8px;background:#c9354522;border-radius:6px;border:1px solid #c93545">
-          <span style="color:#f87171;font-weight:bold">⚔️ Fin de tour : infligera <b>${F.atk}</b> dégâts fixes</span>
+        <div class="vs-divider">⚔️</div>
+        <div class="fighter">
+          <div class="fighter-icon">🧙</div>
+          <div class="fighter-name" style="color:#7ab4f5">Toi</div>
+          <div style="width:180px">${hpBarHTML(S.hp, S.maxHp)}${shieldBarHTML(S.shield, S.maxHp)}</div>
+          <div style="margin-top:10px">${energyHTML()}</div>
         </div>
       </div>
-
-      <div class="msg info">${S.msg || 'À toi de jouer !'}</div>
+      <div class="game-message info">${S.msg || `Tour ${S.turn} — À toi de jouer`}</div>
       ${logHTML()}
-
-      <div class="box">
-        <div class="row">
-          <span class="stat">❤️ ${Math.max(0, S.hp)}/${S.maxHp}</span>
-          <span>${energyHTML()} ${S.energy}/3</span>
-          <span class="stat">🛡️ ${S.shield}</span>
-        </div>
-        ${barHTML(S.hp, S.maxHp, prevHp)}
-        ${shieldBarHTML(S.shield, S.maxHp)}
+      <h3 style="text-align:center;color:var(--gold);margin:15px 0">Ta main</h3>
+      <div class="cards-container">
+        ${S.hand.map((c, i) => gameCardHTML(c, i, c.c <= S.energy, true)).join('')}
       </div>
-
-      <h3 style="text-align:center;margin:10px 0">Ta main :</h3>
-      <div class="cards">
-        ${S.hand.map((c, i) => cardHTML(c, i, c.c <= S.energy, true)).join('')}
-      </div>
-
-      <div class="center">
-        <button class="btn btn-blue" onclick="endTurn()">⏭️ Finir le tour</button>
+      <div style="text-align:center;margin:20px">
+        <button class="btn btn-danger" onclick="endTurn()">Finir le tour</button>
       </div>`;
     return;
   }
-
+  
   if (S.mode === 'loot') {
     g.innerHTML = `
-      <h1>🎁 Récompense</h1>
-      ${levelTrackHTML()}
-      <div class="box center">
-        <h2>Choisis une carte pour ton deck</h2>
-        <p>❤️ ${S.hp}/${S.maxHp} PV &nbsp; 💰 ${S.gold} or</p>
+      ${headerHTML()}
+      <h2 style="text-align:center;color:var(--gold);margin:20px 0">🎁 Choisis ta récompense</h2>
+      <div class="cards-container">
+        ${S.loot.map((c, i) => gameCardHTML(c, i, true, false).replace(`playCard(${i})`, `takeLoot(${i})`)).join('')}
       </div>
-      <div class="cards">
-        ${S.loot.map((c, i) => cardHTML(c, i, true, false).replace(`playCard(${i})`, `takeLoot(${i})`)).join('')}
-      </div>
-      <div class="center">
-        <button class="btn" onclick="takeLoot(-1)">Passer</button>
+      <div style="text-align:center;margin:20px">
+        <button class="btn btn-secondary" onclick="takeLoot(-1)">Passer</button>
       </div>`;
     return;
   }
-
+  
   if (S.mode === 'reward') {
     g.innerHTML = `
-      <h1>🏆 Victoire !</h1>
-      ${levelTrackHTML()}
-      <div class="box center">
-        <div class="big-icon">🎉</div>
-        <h2>Monstre vaincu !</h2>
-        <p>❤️ ${S.hp}/${S.maxHp} PV &nbsp; 💰 ${S.gold} or</p>
-        <p>⚔️ Prochaine étape : choisis ton chemin</p>
-        <button class="btn" onclick="afterFight()">➡️ Continuer</button>
+      ${headerHTML()}
+      <div style="text-align:center;padding:60px 20px">
+        <div style="font-size:5rem;margin-bottom:20px">🏆</div>
+        <h1 style="color:var(--gold);font-size:2rem;margin-bottom:15px">Victoire !</h1>
+        <p style="color:var(--text-dim);margin-bottom:25px">${S.foe.name} a été vaincu !</p>
+        <p style="color:var(--text);margin-bottom:30px">❤️ ${S.hp}/${S.maxHp} PV &nbsp; 💰 ${S.gold} or</p>
+        <button class="btn btn-primary" onclick="afterFight()">Continuer</button>
       </div>`;
     return;
   }
-
+  
   if (S.mode === 'victory') {
     g.innerHTML = `
-      <h1>🏆 Victoire !</h1>
-      <div class="box center">
-        <div class="big-icon">👑</div>
-        <h2>Tu as battu les Trois Arcanes !</h2>
-        <p>❤️ ${S.hp}/${S.maxHp} PV &nbsp; 💰 ${S.gold} or &nbsp; 🃏 ${S.deck.length} cartes</p>
-        <button class="btn" onclick="startGame()">🔄 Nouvelle partie</button>
+      ${headerHTML()}
+      <div style="text-align:center;padding:60px 20px">
+        <div style="font-size:5rem;margin-bottom:20px">👑</div>
+        <h1 style="color:var(--gold);font-size:2.5rem;margin-bottom:15px">Victoire !</h1>
+        <p style="color:var(--text);font-size:1.2rem;margin-bottom:10px">Tu as battu les Trois Arcanes !</p>
+        <p style="color:var(--text-dim);margin-bottom:30px">❤️ ${S.hp}/${S.maxHp} PV &nbsp; 💰 ${S.gold} or &nbsp; 🃏 ${S.deck.length} cartes</p>
+        <button class="btn btn-primary" onclick="startGame()">Nouvelle partie</button>
       </div>`;
     return;
   }
-
+  
   if (S.mode === 'defeat') {
     g.innerHTML = `
-      <h1>💀 Défaite</h1>
-      <div class="box center">
-        <div class="big-icon">💀</div>
-        <h2>Tu es tombé au niveau ${S.level}...</h2>
-        <button class="btn" onclick="startGame()">🔄 Réessayer</button>
+      ${headerHTML()}
+      <div style="text-align:center;padding:60px 20px">
+        <div style="font-size:5rem;margin-bottom:20px">💀</div>
+        <h1 style="color:var(--red);font-size:2.5rem;margin-bottom:15px">Défaite</h1>
+        <p style="color:var(--text-dim);margin-bottom:30px">Tu es tombé au niveau ${S.level}...</p>
+        <button class="btn btn-primary" onclick="startGame()">Réessayer</button>
       </div>`;
     return;
   }
