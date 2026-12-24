@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" shape-rendering="crispEdges">
+  <!-- Gobelin pixel art -->
+  <!-- Tête -->
+  <rect x="10" y="6" width="12" height="10" fill="#4a8a3a"/>
+  <rect x="8" y="8" width="2" height="6" fill="#4a8a3a"/>
+  <rect x="22" y="8" width="2" height="6" fill="#4a8a3a"/>
+  <!-- Oreilles pointues -->
+  <rect x="6" y="6" width="4" height="2" fill="#4a8a3a"/>
+  <rect x="22" y="6" width="4" height="2" fill="#4a8a3a"/>
+  <!-- Yeux jaunes -->
+  <rect x="12" y="10" width="3" height="3" fill="#ffff00"/>
+  <rect x="17" y="10" width="3" height="3" fill="#ffff00"/>
+  <rect x="13" y="11" width="1" height="1" fill="#000000"/>
+  <rect x="18" y="11" width="1" height="1" fill="#000000"/>
+  <!-- Nez -->
+  <rect x="15" y="13" width="2" height="2" fill="#3a7a2a"/>
+  <!-- Bouche avec crocs -->
+  <rect x="12" y="15" width="8" height="1" fill="#2a5a1a"/>
+  <rect x="13" y="14" width="1" height="2" fill="#ffffff"/>
+  <rect x="18" y="14" width="1" height="2" fill="#ffffff"/>
+  <!-- Corps -->
+  <rect x="10" y="16" width="12" height="8" fill="#5a9a4a"/>
+  <rect x="8" y="18" width="2" height="6" fill="#4a8a3a"/>
+  <rect x="22" y="18" width="2" height="6" fill="#4a8a3a"/>
+  <!-- Jambes -->
+  <rect x="11" y="24" width="4" height="6" fill="#3a6a2a"/>
+  <rect x="17" y="24" width="4" height="6" fill="#3a6a2a"/>
+  <!-- Pieds -->
+  <rect x="10" y="28" width="6" height="2" fill="#2a4a1a"/>
+  <rect x="16" y="28" width="6" height="2" fill="#2a4a1a"/>
+  <!-- Épée -->
+  <rect x="24" y="14" width="2" height="12" fill="#c0c0c0"/>
+  <rect x="23" y="24" width="4" height="2" fill="#8a6a3a"/>
+</svg>

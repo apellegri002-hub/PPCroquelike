@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" shape-rendering="crispEdges">
+  <!-- Nyx la Faucheuse (Boss squelette) pixel art -->
+  <!-- Capuche -->
+  <rect x="8" y="2" width="16" height="10" fill="#1a1a2e"/>
+  <rect x="6" y="4" width="2" height="8" fill="#1a1a2e"/>
+  <rect x="24" y="4" width="2" height="8" fill="#1a1a2e"/>
+  <rect x="10" y="0" width="12" height="4" fill="#2a2a4e"/>
+  <!-- Visage squelettique -->
+  <rect x="10" y="6" width="12" height="8" fill="#e8e8d8"/>
+  <!-- Orbites vides -->
+  <rect x="11" y="8" width="4" height="4" fill="#0a0a15"/>
+  <rect x="17" y="8" width="4" height="4" fill="#0a0a15"/>
+  <!-- Yeux flamboyants -->
+  <rect x="12" y="9" width="2" height="2" fill="#00ffff"/>
+  <rect x="18" y="9" width="2" height="2" fill="#00ffff"/>
+  <!-- Nez -->
+  <rect x="15" y="12" width="2" height="2" fill="#0a0a15"/>
+  <!-- Dentition -->
+  <rect x="11" y="14" width="10" height="1" fill="#0a0a15"/>
+  <rect x="12" y="13" width="1" height="2" fill="#e8e8d8"/>
+  <rect x="15" y="13" width="1" height="2" fill="#e8e8d8"/>
+  <rect x="18" y="13" width="1" height="2" fill="#e8e8d8"/>
+  <!-- Corps squelettique -->
+  <rect x="12" y="16" width="8" height="8" fill="#e8e8d8"/>
+  <rect x="13" y="17" width="6" height="1" fill="#0a0a15"/>
+  <rect x="13" y="19" width="6" height="1" fill="#0a0a15"/>
+  <rect x="13" y="21" width="6" height="1" fill="#0a0a15"/>
+  <!-- Bras -->
+  <rect x="8" y="16" width="4" height="2" fill="#e8e8d8"/>
+  <rect x="6" y="18" width="4" height="2" fill="#e8e8d8"/>
+  <rect x="20" y="16" width="4" height="2" fill="#e8e8d8"/>
+  <rect x="22" y="18" width="4" height="2" fill="#e8e8d8"/>
+  <!-- Jambes -->
+  <rect x="12" y="24" width="3" height="6" fill="#e8e8d8"/>
+  <rect x="17" y="24" width="3" height="6" fill="#e8e8d8"/>
+  <!-- Faux (faucheuse) -->
+  <rect x="26" y="4" width="2" height="24" fill="#6a4a2a"/>
+  <rect x="22" y="4" width="6" height="2" fill="#c0c0c0"/>
+  <rect x="20" y="6" width="4" height="2" fill="#a0a0a0"/>
+  <rect x="18" y="8" width="4" height="2" fill="#808080"/>
+  <!-- AURA sombre -->
+  <rect x="4" y="2" width="2" height="28" fill="#0a0a1555"/>
+  <rect x="26" y="2" width="2" height="28" fill="#0a0a1555"/>
+</svg>

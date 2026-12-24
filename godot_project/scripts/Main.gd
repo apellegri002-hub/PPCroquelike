@@ -3,6 +3,9 @@ extends Control
 
 var current_view: Control = null
 
+# Sprites pixel art (chargés au démarrage)
+var sprites: Dictionary = {}
+
 # Couleurs du thème
 const COLOR_BG := Color("0d0d1a")
 const COLOR_PANEL := Color("1a1a2e")
@@ -17,6 +20,9 @@ const COLOR_BORDER := Color("2d2d4a")
 
 
 func _ready() -> void:
+	# Charger les sprites pixel art
+	_load_sprites()
+	
 	# Fond sombre
 	var bg := ColorRect.new()
 	bg.color = COLOR_BG
@@ -28,6 +34,30 @@ func _ready() -> void:
 	
 	# Afficher la vue initiale
 	_show_current_view()
+
+
+func _load_sprites() -> void:
+	sprites["type_r"] = load("res://assets/sprites/type_rock.svg")
+	sprites["type_p"] = load("res://assets/sprites/type_paper.svg")
+	sprites["type_s"] = load("res://assets/sprites/type_scissors.svg")
+	sprites["goblin"] = load("res://assets/sprites/monster_goblin.svg")
+	sprites["vorthax"] = load("res://assets/sprites/boss_vorthax.svg")
+	sprites["malachite"] = load("res://assets/sprites/boss_malachite.svg")
+	sprites["nyx"] = load("res://assets/sprites/boss_nyx.svg")
+
+
+func _get_sprite(key: String) -> Texture2D:
+	return sprites.get(key, null)
+
+
+func _make_sprite_rect(key: String, size: int = 64) -> TextureRect:
+	var tr := TextureRect.new()
+	tr.texture = _get_sprite(key)
+	tr.custom_minimum_size = Vector2(size, size)
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	tr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	return tr
 
 
 func _on_state_changed() -> void:
@@ -172,11 +202,24 @@ func _build_battle_view() -> Control:
 	# Monstre (gauche)
 	var foe_box := VBoxContainer.new()
 	foe_box.alignment = BoxContainer.ALIGNMENT_CENTER
-	var foe_icon := Label.new()
-	foe_icon.text = GameState.foe.get("icon", "👹")
-	foe_icon.add_theme_font_size_override("font_size", 64)
-	foe_icon.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	foe_box.add_child(foe_icon)
+	var foe_name_lower: String = GameState.foe.get("name", "").to_lower()
+	var foe_sprite_key: String = ""
+	if foe_name_lower.contains("gobelin"):
+		foe_sprite_key = "goblin"
+	elif foe_name_lower.contains("vorthax"):
+		foe_sprite_key = "vorthax"
+	elif foe_name_lower.contains("malachite"):
+		foe_sprite_key = "malachite"
+	elif foe_name_lower.contains("nyx"):
+		foe_sprite_key = "nyx"
+	if foe_sprite_key != "" and _get_sprite(foe_sprite_key) != null:
+		foe_box.add_child(_make_sprite_rect(foe_sprite_key, 96))
+	else:
+		var foe_icon := Label.new()
+		foe_icon.text = GameState.foe.get("icon", "👹")
+		foe_icon.add_theme_font_size_override("font_size", 64)
+		foe_icon.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		foe_box.add_child(foe_icon)
 	var foe_name := Label.new()
 	foe_name.text = GameState.foe.get("name", "") + (" 👑" if GameState.foe.get("boss", false) else "")
 	foe_name.add_theme_font_size_override("font_size", 18)
@@ -717,11 +760,17 @@ func _build_monster_card() -> Control:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 5)
 	
-	var icon := Label.new()
-	icon.text = t["icon"]
-	icon.add_theme_font_size_override("font_size", 32)
-	icon.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	v.add_child(icon)
+	var type_key: String = "type_" + c["type"]
+	if _get_sprite(type_key) != null:
+		var type_sprite := _make_sprite_rect(type_key, 48)
+		type_sprite.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		v.add_child(type_sprite)
+	else:
+		var icon := Label.new()
+		icon.text = t["icon"]
+		icon.add_theme_font_size_override("font_size", 32)
+		icon.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		v.add_child(icon)
 	
 	var type_lbl := Label.new()
 	type_lbl.text = t["name"]
@@ -782,11 +831,17 @@ func _build_card_button(card: Dictionary, idx: int, playable: bool) -> Button:
 	v.add_child(cost)
 	
 	# Icône
-	var icon := Label.new()
-	icon.text = t["icon"]
-	icon.add_theme_font_size_override("font_size", 40)
-	icon.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	v.add_child(icon)
+	var type_key: String = "type_" + card["t"]
+	if _get_sprite(type_key) != null:
+		var card_sprite := _make_sprite_rect(type_key, 48)
+		card_sprite.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		v.add_child(card_sprite)
+	else:
+		var icon := Label.new()
+		icon.text = t["icon"]
+		icon.add_theme_font_size_override("font_size", 40)
+		icon.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		v.add_child(icon)
 	
 	# Nom
 	var name_lbl := Label.new()
@@ -864,10 +919,16 @@ func _build_card_display(card: Dictionary) -> Control:
 	v.add_child(cost)
 	
 	var icon := Label.new()
-	icon.text = t["icon"]
-	icon.add_theme_font_size_override("font_size", 40)
-	icon.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	v.add_child(icon)
+	var type_key: String = "type_" + card["t"]
+	if _get_sprite(type_key) != null:
+		var card_sprite := _make_sprite_rect(type_key, 48)
+		card_sprite.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		v.add_child(card_sprite)
+	else:
+		icon.text = t["icon"]
+		icon.add_theme_font_size_override("font_size", 40)
+		icon.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		v.add_child(icon)
 	
 	var name_lbl := Label.new()
 	name_lbl.text = card["n"]

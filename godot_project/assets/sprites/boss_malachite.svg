@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" shape-rendering="crispEdges">
+  <!-- Malachite le Corrompu (Boss plante corrompue) pixel art -->
+  <!-- Tête florale -->
+  <rect x="10" y="4" width="12" height="8" fill="#2d5a1e"/>
+  <!-- Pétales corrompus -->
+  <rect x="6" y="2" width="4" height="6" fill="#4a8a2e"/>
+  <rect x="22" y="2" width="4" height="6" fill="#4a8a2e"/>
+  <rect x="8" y="0" width="4" height="4" fill="#5a9a3e"/>
+  <rect x="20" y="0" width="4" height="4" fill="#5a9a3e"/>
+  <!-- Cœur corrompu -->
+  <rect x="13" y="6" width="6" height="4" fill="#8b0000"/>
+  <rect x="14" y="7" width="4" height="2" fill="#c93545"/>
+  <!-- Yeux -->
+  <rect x="11" y="8" width="3" height="2" fill="#ffff00"/>
+  <rect x="18" y="8" width="3" height="2" fill="#ffff00"/>
+  <rect x="12" y="8" width="1" height="1" fill="#000000"/>
+  <rect x="19" y="8" width="1" height="1" fill="#000000"/>
+  <!-- Corps/tige -->
+  <rect x="12" y="12" width="8" height="12" fill="#3a6a2e"/>
+  <rect x="10" y="14" width="2" height="8" fill="#2d5a1e"/>
+  <rect x="20" y="14" width="2" height="8" fill="#2d5a1e"/>
+  <!-- Branches -->
+  <rect x="6" y="16" width="6" height="2" fill="#3a6a2e"/>
+  <rect x="20" y="16" width="6" height="2" fill="#3a6a2e"/>
+  <rect x="4" y="14" width="2" height="4" fill="#4a8a2e"/>
+  <rect x="26" y="14" width="2" height="4" fill="#4a8a2e"/>
+  <!-- Feuilles -->
+  <rect x="4" y="12" width="4" height="2" fill="#5a9a3e"/>
+  <rect x="24" y="12" width="4" height="2" fill="#5a9a3e"/>
+  <!-- Spores/fléau -->
+  <rect x="8" y="20" width="2" height="2" fill="#8b0000"/>
+  <rect x="22" y="20" width="2" height="2" fill="#8b0000"/>
+  <rect x="14" y="22" width="2" height="2" fill="#8b0000"/>
+  <!-- Racines -->
+  <rect x="10" y="24" width="4" height="6" fill="#2d5a1e"/>
+  <rect x="18" y="24" width="4" height="6" fill="#2d5a1e"/>
+  <rect x="8" y="28" width="6" height="2" fill="#1a3a1e"/>
+  <rect x="18" y="28" width="6" height="2" fill="#1a3a1e"/>
+</svg>
