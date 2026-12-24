@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Les Trois Arcanes — Règles & Système</title>
+<style>
+  @media print { .no-print { display: none; } .page-break { page-break-after: always; } body { margin: 0; } }
+  body { font-family: Georgia, serif; max-width: 800px; margin: 20px auto; padding: 20px; background: #f5f5f5; }
+  h1 { text-align: center; color: #1d2140; border-bottom: 3px solid #d9b45b; padding-bottom: 10px; }
+  h2 { color: #b4532a; margin-top: 30px; }
+  h3 { color: #2563a8; }
+  .box { background: white; border: 2px solid #333; border-radius: 8px; padding: 15px; margin: 15px 0; }
+  .level-track { display: flex; justify-content: center; gap: 10px; margin: 20px 0; flex-wrap: wrap; }
+  .level-node { width: 100px; height: 100px; border: 3px solid #333; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; background: white; font-size: 1.2rem; }
+  .level-node small { font-size: 0.65rem; }
+  .l1 { background: #e5f5e5; } .l2 { background: #e5f0ff; } .l3 { background: #fff0f8; } .l4 { background: #fff5e5; } .l5 { background: #ffcccc; border-width: 4px; }
+  ul, ol { line-height: 1.6; }
+  .highlight { background: #fff3cd; padding: 2px 6px; border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<h1>⚔️ Les Trois Arcanes ⚔️<br><small>Règles & Système de Progression</small></h1>
+
+<div class="box">
+  <h2>🎯 Concept</h2>
+  <p><strong>Jeu coopératif 1-4 joueurs</strong> avec cartes monstres à effets cachés et progression par 5 niveaux de difficulté.</p>
+</div>
+
+<h2>⭐ Système de Niveaux</h2>
+<div class="level-track">
+  <div class="level-node l1">⭐<small>Niveau 1<br>3 monstres<br>× 5 cartes</small></div>
+  <div class="level-node l2">⭐⭐<small>Niveau 2<br>4 monstres<br>× 5 cartes</small></div>
+  <div class="level-node l3">⭐⭐⭐<small>Niveau 3<br>5 monstres<br>× 5 cartes</small></div>
+  <div class="level-node l4">⭐⭐⭐⭐<small>Niveau 4<br>4 monstres<br>× 10 cartes</small></div>
+  <div class="level-node l5">👑<small>Niveau 5<br>3 Boss<br>× 10 cartes</small></div>
+</div>
+
+<div class="box">
+  <h3>📦 Composition des Decks</h3>
+  <ul>
+    <li><strong>Niveau 1</strong> : 3 monstres × 5 cartes = <strong>15 cartes</strong></li>
+    <li><strong>Niveau 2</strong> : 4 monstres × 5 cartes = <strong>20 cartes</strong></li>
+    <li><strong>Niveau 3</strong> : 5 monstres × 5 cartes = <strong>25 cartes</strong></li>
+    <li><strong>Niveau 4</strong> : 4 monstres × 10 cartes = <strong>40 cartes</strong></li>
+    <li><strong>Niveau 5</strong> : 3 Boss × 10 cartes = <strong>30 cartes</strong></li>
+  </ul>
+</div>
+
+<h2>📖 Règles Complètes</h2>
+
+<div class="box">
+  <h3>🃏 Préparation</h3>
+  <ul>
+    <li>Sépare les cartes monstres par niveau (fichiers séparés)</li>
+    <li>Mélange chaque deck de niveau</li>
+    <li>Chaque joueur reçoit :</li>
+    <ul>
+      <li>❤️ 50 points de Vie</li>
+      <li>💰 20 pièces d'Or</li>
+      <li>🃏 Deck de 10 cartes sorts (4 Pierre, 3 Papier, 3 Ciseaux)</li>
+      <li>🔮 3 Énergie par tour</li>
+    </ul>
+  </ul>
+</div>
+
+<div class="box">
+  <h3>⚔️ Déroulement d'un Combat</h3>
+  <ol>
+    <li><strong>Pioche une carte monstre</strong> du deck du niveau actuel</li>
+    <li><strong>Retourne la carte</strong> → révèle le monstre ET son effet spécial</li>
+    <li><strong>Applique l'effet</strong> au début du combat</li>
+    <li><strong>Pioche 5 cartes</strong> de ta main</li>
+    <li><strong>Détermine la posture</strong> : lance un D6</li>
+    <ul>
+      <li>1-2 = ⛰️ Pierre | 3-4 = 📜 Papier | 5-6 = 🗡️ Ciseaux</li>
+    </ul>
+    <li><strong>Joue tes cartes</strong> en dépensant ton énergie</li>
+    <li><strong>Résolution simplifiée :</strong>
+      <ul>
+        <li><span class="highlight">✅ Avantage</span> (ta carte bat la posture) : <strong>+2 dégâts</strong> ET pas de contre-attaque</li>
+        <li><span class="highlight">➖ Neutre</span> (égalité) : Dégâts normaux</li>
+        <li><span class="highlight">❌ Contré</span> (la posture bat ta carte) : <strong>−2 dégâts</strong> ET tu subis 2 dégâts</li>
+      </ul>
+    </li>
+    <li><strong>Tour du monstre</strong> : Il attaque (dégâts − ton bouclier)</li>
+    <li><strong>Change de posture</strong> toutes les 2 cartes jouées</li>
+  </ol>
+</div>
+
+<div class="box">
+  <h3>🔄 Pierre · Papier · Ciseaux</h3>
+  <ul>
+    <li>⛰️ <strong>Pierre</strong> bat 🗡️ <strong>Ciseaux</strong></li>
+    <li>📜 <strong>Papier</strong> bat ⛰️ <strong>Pierre</strong></li>
+    <li>🗡️ <strong>Ciseaux</strong> bat 📜 <strong>Papier</strong></li>
+  </ul>
+</div>
+
+<div class="box">
+  <h3>⭐ Progression</h3>
+  <ul>
+    <li>Après une <strong>victoire</strong> : avance d'un cran sur la piste</li>
+    <li>Niveau 1 → 2 → 3 → 4 → 5 (Boss)</li>
+    <li>Si tous les joueurs tombent : <strong>Défaite</strong>, recommence au niveau précédent</li>
+  </ul>
+</div>
+
+<div class="box">
+  <h3>🤝 Mode Coopératif</h3>
+  <ul>
+    <li>Tous affrontent <strong>les mêmes monstres ensemble</strong></li>
+    <li>Peux partager des cartes, donner des PV, combiner les attaques</li>
+    <li><strong>Victoire collective</strong> ou <strong>Défaite collective</strong></li>
+  </ul>
+</div>
+
+<div class="box">
+  <h3>🎁 Récompenses</h3>
+  <ul>
+    <li>Victoire : +5 PV, +20-30 or</li>
+    <li>Choisis 1 carte parmi 3 pour ton deck</li>
+    <li>Boss : récompenses doubles !</li>
+  </ul>
+</div>
+
+<div class="box" style="text-align:center;margin-top:40px">
+  <p><strong>Les Trois Arcanes — Kit Avancé</strong></p>
+  <p style="color:#666">Cartes monstres dans les fichiers séparés :<br>
+  Niveau 1-2-3-4-5</p>
+</div>
+
+</body>
+</html>
