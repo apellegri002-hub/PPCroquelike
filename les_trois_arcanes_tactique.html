@@ -81,6 +81,111 @@
   .event-box h3 { color: #f4c542; margin-bottom: 10px; }
   .event-option { display: block; width: 100%; margin: 8px 0; }
   .shop-item { background: #16213e; border: 2px solid #4a9e4a; border-radius: 8px; padding: 10px; margin: 10px 0; display: flex; justify-content: space-between; align-items: center; }
+  
+  /* ============ ANIMATIONS MTG-STYLE ============ */
+  @keyframes cardPlay {
+    0% { transform: translateY(0) scale(1); opacity: 1; }
+    50% { transform: translateY(-40px) scale(1.1) rotate(5deg); opacity: 0.8; }
+    100% { transform: translateY(-100px) scale(0.5) rotate(15deg); opacity: 0; }
+  }
+  @keyframes hitShake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-8px); }
+    40% { transform: translateX(8px); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(4px); }
+  }
+  @keyframes hitFlash {
+    0% { filter: brightness(1); }
+    50% { filter: brightness(2) saturate(2); }
+    100% { filter: brightness(1); }
+  }
+  @keyframes damageFloat {
+    0% { transform: translateY(0) scale(1); opacity: 1; }
+    100% { transform: translateY(-60px) scale(1.5); opacity: 0; }
+  }
+  @keyframes comboBurst {
+    0% { transform: scale(0) rotate(0deg); opacity: 1; }
+    50% { transform: scale(1.5) rotate(180deg); opacity: 1; }
+    100% { transform: scale(2) rotate(360deg); opacity: 0; }
+  }
+  @keyframes cardReveal {
+    0% { transform: rotateY(180deg) scale(0.8); opacity: 0; }
+    100% { transform: rotateY(0deg) scale(1); opacity: 1; }
+  }
+  @keyframes hpDrain {
+    0% { width: var(--from); }
+    100% { width: var(--to); }
+  }
+  @keyframes pulseGlow {
+    0%, 100% { box-shadow: 0 0 5px currentColor; }
+    50% { box-shadow: 0 0 20px currentColor, 0 0 40px currentColor; }
+  }
+  @keyframes floatUp {
+    0% { transform: translateY(0); opacity: 1; }
+    100% { transform: translateY(-40px); opacity: 0; }
+  }
+  @keyframes energyPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.2); }
+  }
+  @keyframes postureChange {
+    0% { transform: scale(1) rotate(0deg); }
+    50% { transform: scale(1.3) rotate(10deg); }
+    100% { transform: scale(1) rotate(0deg); }
+  }
+  
+  .card.playing { animation: cardPlay 0.4s forwards; pointer-events: none; }
+  .hit-shake { animation: hitShake 0.4s; }
+  .hit-flash { animation: hitFlash 0.3s; }
+  .damage-number {
+    position: absolute; font-size: 2rem; font-weight: bold; color: #ff4444;
+    text-shadow: 0 2px 4px #000; pointer-events: none; z-index: 100;
+    animation: damageFloat 0.8s forwards;
+  }
+  .damage-number.heal { color: #44ff44; }
+  .damage-number.shield { color: #44aaff; }
+  .combo-burst {
+    position: absolute; font-size: 3rem; pointer-events: none; z-index: 100;
+    animation: comboBurst 0.6s forwards;
+  }
+  .monster-card-full { animation: cardReveal 0.5s; }
+  .bar .ghost-fill {
+    position: absolute; inset: 0 auto 0 0; background: #f4c542;
+    animation: hpDrain 0.6s 0.2s both; z-index: 1;
+  }
+  .posture.changing { animation: postureChange 0.4s; }
+  .energy-orb.active { animation: energyPulse 0.3s; }
+  .card { box-shadow: 0 4px 8px #0006, inset 0 1px 0 #ffffff20; }
+  .card:hover:not(.disabled) { box-shadow: 0 8px 20px #0008, 0 0 15px currentColor; }
+  .monster-card-full { box-shadow: 0 8px 20px #0008, 0 0 10px #d9b45b55; }
+  .box { box-shadow: 0 4px 15px #0004; }
+  .btn { box-shadow: 0 2px 5px #0004; transition: all 0.2s; }
+  .btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 4px 10px #0006; }
+  .path-node { box-shadow: 0 4px 10px #0005; }
+  .path-node:hover { box-shadow: 0 8px 20px #0007, 0 0 15px #d9b45b66; }
+  .float-text {
+    position: absolute; font-weight: bold; pointer-events: none; z-index: 100;
+    animation: floatUp 1s forwards; text-shadow: 0 2px 4px #000;
+  }
+  .victory-glow { animation: pulseGlow 1s infinite; }
+  
+  /* Dégradés de cartes plus riches */
+  .card.r { background: linear-gradient(135deg, #2a1a10, #16213e); }
+  .card.p { background: linear-gradient(135deg, #0f1a2e, #16213e); }
+  .card.s { background: linear-gradient(135deg, #2a0f1a, #16213e); }
+  .monster-card-full { background: linear-gradient(135deg, #1a1a2e, #0f3460); }
+  
+  /* Effet de brillance sur les cartes */
+  .card::before {
+    content: ''; position: absolute; inset: 0; border-radius: 10px;
+    background: linear-gradient(135deg, #ffffff15 0%, transparent 50%);
+    pointer-events: none;
+  }
+  
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01s !important; transition-duration: 0.01s !important; }
+  }
 </style>
 </head>
 <body>
@@ -522,6 +627,10 @@ function playCard(idx) {
   const card = S.hand[idx];
   if (S.mode !== 'fight' || card.c > S.energy) return;
 
+  // Animation de la carte jouée
+  const cardEl = document.querySelectorAll('.card')[idx];
+  if (cardEl) cardEl.classList.add('playing');
+
   const adv = getAdvantage(card.t);
   const combo = adv !== 'lose' && card.t === 's' && S.last === 's';
 
@@ -588,6 +697,16 @@ function playCard(idx) {
   S.msg = msg;
   addLog(msg, adv);
 
+  // Effets visuels
+  setTimeout(() => {
+    showDamageNumber(dmg, 'foe');
+    if (combo) showComboBurst();
+    if (adv === 'lose' || e.t === 'reflect' || e.t === 'thorns') {
+      showDamageNumber(2 + (e.t === 'reflect' ? 2 : 0) + (e.t === 'thorns' ? 2 : 0), 'player', true);
+    }
+    if (card.b) showDamageNumber(card.b, 'player', false, true);
+  }, 200);
+
   if (S.hp <= 0) return endGame(false);
   if (S.foe.hp <= 0) return winFight();
 
@@ -595,6 +714,33 @@ function playCard(idx) {
   S.count++;
   S.firstAttackDone = true;
   render();
+}
+
+function showDamageNumber(amount, target, isPlayerDamage = false, isShield = false) {
+  if (amount <= 0) return;
+  const container = document.querySelector(target === 'foe' ? '.monster-display' : '.box:has(.stat)');
+  if (!container) return;
+  const num = document.createElement('div');
+  num.className = 'damage-number' + (isShield ? ' shield' : isPlayerDamage ? '' : ' heal');
+  num.textContent = (isShield ? '🛡️+' : isPlayerDamage ? '−' : '−') + amount;
+  num.style.left = '50%';
+  num.style.top = '20%';
+  container.style.position = 'relative';
+  container.appendChild(num);
+  setTimeout(() => num.remove(), 800);
+}
+
+function showComboBurst() {
+  const container = document.querySelector('.monster-display');
+  if (!container) return;
+  const burst = document.createElement('div');
+  burst.className = 'combo-burst';
+  burst.textContent = '⚡';
+  burst.style.left = '50%';
+  burst.style.top = '30%';
+  container.style.position = 'relative';
+  container.appendChild(burst);
+  setTimeout(() => burst.remove(), 600);
 }
 
 function endTurn() {
@@ -611,19 +757,34 @@ function endTurn() {
   if (e.t === 'charge' && !S.firstAttackDone) atk += 5;
 
   // Attaque du monstre (dégâts fixes)
+  let totalDamage = 0;
   if (e.t === 'double') {
     const perHit = Math.floor(atk / 2);
     let hit1 = Math.max(0, perHit - S.shield);
     let hit2 = Math.max(0, perHit - S.shield);
-    S.hp -= hit1 + hit2;
-    addLog(`⚔️ ${S.foe.name} attaque deux fois : −${hit1 + hit2} PV !`, 'lose');
+    totalDamage = hit1 + hit2;
+    S.hp -= totalDamage;
+    addLog(`⚔️ ${S.foe.name} attaque deux fois : −${totalDamage} PV !`, 'lose');
   } else {
     let hit = Math.max(0, atk - S.shield);
     if (e.t === 'pierce') {
       hit = atk;
     }
+    totalDamage = hit;
     S.hp -= hit;
     addLog(`⚔️ ${S.foe.name} inflige ${hit} dégâts fixes !`, 'lose');
+  }
+
+  // Animation de dégâts au joueur
+  if (totalDamage > 0) {
+    setTimeout(() => {
+      const playerBox = document.querySelector('.box:has(.energy)');
+      if (playerBox) {
+        playerBox.classList.add('hit-shake', 'hit-flash');
+        setTimeout(() => playerBox.classList.remove('hit-shake', 'hit-flash'), 400);
+      }
+      showDamageNumber(totalDamage, 'player', true);
+    }, 100);
   }
 
   // Effets de fin de tour du monstre
@@ -730,9 +891,12 @@ function afterFight() {
 }
 
 // ============ RENDU ============
-function barHTML(current, max) {
+function barHTML(current, max, previousCurrent = null) {
   const hpPercent = Math.max(0, Math.min(100, current / max * 100));
+  const showGhost = previousCurrent !== null && previousCurrent > current;
+  const ghostPercent = showGhost ? Math.max(0, Math.min(100, previousCurrent / max * 100)) : hpPercent;
   return `<div class="bar">
+    ${showGhost ? `<div class="ghost-fill" style="--from:${ghostPercent}%;--to:${hpPercent}%"></div>` : ''}
     <div class="fill hp" style="width:${hpPercent}%"></div>
     <span>${Math.max(0, current)} / ${max}</span>
   </div>`;
@@ -802,6 +966,12 @@ function monsterCardFullHTML() {
 
 function render() {
   const g = document.getElementById('game');
+
+  // Tracker les valeurs précédentes pour l'effet de drain
+  const prevHp = S._lastHp;
+  const prevFoeHp = S._lastFoeHp;
+  S._lastHp = S.hp;
+  if (S.foe) S._lastFoeHp = S.foe.hp;
 
   if (S.mode === 'start' || !S.mode) {
     g.innerHTML = `
@@ -896,7 +1066,7 @@ function render() {
       <div class="box monster-display">
         <div class="monster-icon">${F.icon}</div>
         <div class="monster-name">${F.name} ${F.boss ? '👑' : ''}</div>
-        ${barHTML(F.hp, F.maxHp)}
+        ${barHTML(F.hp, F.maxHp, prevFoeHp)}
         ${shieldBarHTML(F.shield, F.maxHp)}
         <div style="margin:10px 0">
           ${monsterCardFullHTML()}
@@ -916,7 +1086,7 @@ function render() {
           <span>${energyHTML()} ${S.energy}/3</span>
           <span class="stat">🛡️ ${S.shield}</span>
         </div>
-        ${barHTML(S.hp, S.maxHp)}
+        ${barHTML(S.hp, S.maxHp, prevHp)}
         ${shieldBarHTML(S.shield, S.maxHp)}
       </div>
 
