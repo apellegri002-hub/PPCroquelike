@@ -1,0 +1,759 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les Trois Arcanes — Version Tactique</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Georgia, serif; background: #1a1a2e; color: #eee; min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 20px; }
+  #game { max-width: 700px; width: 100%; }
+  h1 { text-align: center; color: #d9b45b; margin-bottom: 20px; font-size: 1.8rem; }
+  .box { background: #16213e; border: 2px solid #d9b45b; border-radius: 12px; padding: 15px; margin: 10px 0; }
+  .btn { background: #d9b45b; color: #1a1a2e; border: none; padding: 12px 24px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 1rem; margin: 5px; transition: background 0.2s; }
+  .btn:hover { background: #f4c542; }
+  .btn:disabled { background: #444; color: #666; cursor: not-allowed; }
+  .btn-danger { background: #c93545; color: white; }
+  .btn-danger:hover { background: #e8394b; }
+  .btn-blue { background: #2563a8; color: white; }
+  .btn-blue:hover { background: #3b82f6; }
+  .center { text-align: center; }
+  .row { display: flex; justify-content: space-between; align-items: center; margin: 10px 0; }
+  .stat { font-size: 1.1rem; }
+  .bar { height: 24px; background: #0005; border-radius: 12px; overflow: hidden; position: relative; margin: 5px 0; }
+  .bar .fill { height: 100%; transition: width 0.3s; }
+  .bar .hp { background: #c93545; }
+  .bar .sh { background: #4aa8e8; }
+  .bar span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; font-weight: bold; color: white; text-shadow: 0 1px 2px #000; }
+  .cards { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 15px 0; }
+  .card { width: 110px; min-height: 150px; border: 3px solid; border-radius: 10px; padding: 8px; background: #16213e; cursor: pointer; transition: transform 0.2s, opacity 0.2s; display: flex; flex-direction: column; align-items: center; text-align: center; position: relative; }
+  .card:hover:not(.disabled) { transform: translateY(-5px); }
+  .card.disabled { opacity: 0.4; cursor: not-allowed; }
+  .card.r { border-color: #b4532a; }
+  .card.p { border-color: #2563a8; }
+  .card.s { border-color: #a3246b; }
+  .card .c-icon { font-size: 2rem; margin: 5px 0; }
+  .card .c-name { font-size: 0.8rem; font-weight: bold; margin: 3px 0; }
+  .card .c-cost { position: absolute; top: 3px; right: 5px; background: #d9b45b; color: #1a1a2e; width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: bold; }
+  .card .c-stats { font-size: 0.7rem; color: #aaa; margin-top: auto; }
+  .card .c-adv { font-size: 0.65rem; padding: 2px 6px; border-radius: 4px; margin-top: 5px; font-weight: bold; }
+  .adv-win { background: #4a9e4a; color: white; }
+  .adv-lose { background: #c93545; color: white; }
+  .adv-net { background: #555; color: white; }
+  .monster-display { text-align: center; padding: 15px; }
+  .monster-icon { font-size: 4rem; }
+  .monster-name { font-size: 1.3rem; font-weight: bold; margin: 5px 0; color: #f09066; }
+  .monster-stats { font-size: 1rem; color: #ccc; }
+  .posture { display: inline-block; padding: 5px 15px; border-radius: 20px; font-weight: bold; margin: 10px 0; }
+  .posture.r { background: #b4532a; } .posture.p { background: #2563a8; } .posture.s { background: #a3246b; }
+  .posture.hidden { background: #555; }
+  .monster-card-slot { display: inline-block; width: 60px; height: 80px; border: 2px dashed #d9b45b; border-radius: 8px; margin: 10px; vertical-align: middle; display: inline-flex; align-items: center; justify-content: center; font-size: 1.5rem; background: #0f3460; }
+  .monster-card-slot.revealed { border-style: solid; }
+  .effect-reveal { background: #0f3460; border: 2px solid #d9b45b; border-radius: 8px; padding: 10px; margin: 10px 0; font-size: 0.9rem; }
+  .effect-reveal b { color: #f09066; }
+  .log { max-height: 100px; overflow-y: auto; background: #0f3460; border-radius: 8px; padding: 10px; margin: 10px 0; font-size: 0.85rem; text-align: left; }
+  .log p { margin: 3px 0; }
+  .log .win { color: #4ade80; } .log .lose { color: #f87171; } .log .net { color: #999; }
+  .energy { display: inline-flex; gap: 5px; }
+  .energy-orb { width: 20px; height: 20px; border-radius: 50%; background: #4aa8e8; border: 2px solid white; }
+  .energy-orb.empty { background: #333; border-color: #555; }
+  .level-track { display: flex; justify-content: center; gap: 8px; margin: 15px 0; }
+  .level-dot { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: bold; border: 2px solid #555; background: #16213e; color: #666; }
+  .level-dot.active { border-color: #d9b45b; background: #d9b45b; color: #1a1a2e; }
+  .level-dot.done { border-color: #4a9e4a; background: #4a9e4a; color: white; }
+  .msg { text-align: center; font-size: 1.1rem; font-weight: bold; padding: 10px; margin: 10px 0; border-radius: 8px; }
+  .msg.win { background: #4a9e4a33; color: #4ade80; }
+  .msg.lose { background: #c9354533; color: #f87171; }
+  .msg.info { background: #2563a833; color: #7ab4f5; }
+  .big-icon { font-size: 5rem; text-align: center; margin: 20px; }
+  .type-badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 0.7rem; font-weight: bold; margin: 2px; }
+  .type-r { background: #b4532a; color: white; }
+  .type-p { background: #2563a8; color: white; }
+  .type-s { background: #a3246b; color: white; }
+</style>
+</head>
+<body>
+<div id="game"></div>
+
+<script>
+// ============ DONNÉES ============
+const TYPES = { r: {icon:'⛰️', name:'Pierre', color:'#b4532a'}, p: {icon:'📜', name:'Papier', color:'#2563a8'}, s: {icon:'🗡️', name:'Ciseaux', color:'#a3246b'} };
+const BEATS = { r:'s', p:'r', s:'p' };
+
+const BASE_CARDS = [
+  {n:'Garde de granit', t:'r', c:1, d:3, b:6},
+  {n:'Garde de granit', t:'r', c:1, d:3, b:6},
+  {n:'Garde de granit', t:'r', c:1, d:3, b:6},
+  {n:'Garde de granit', t:'r', c:1, d:3, b:6},
+  {n:'Page runique', t:'p', c:1, d:3, w:2},
+  {n:'Page runique', t:'p', c:1, d:3, w:2},
+  {n:'Page runique', t:'p', c:1, d:3, w:2},
+  {n:'Lame jumelle', t:'s', c:1, d:7, k:7},
+  {n:'Lame jumelle', t:'s', c:1, d:7, k:7},
+  {n:'Lame jumelle', t:'s', c:1, d:7, k:7},
+];
+
+const LOOT = [
+  {n:'Éclat de rune', t:'r', c:0, d:2, b:4},
+  {n:'Titan de basalte', t:'r', c:2, d:8, b:14},
+  {n:'Colère des cimes', t:'r', c:2, d:14, b:6},
+  {n:'Familier de vélin', t:'p', c:0, d:2, w:1},
+  {n:'Oracle d\'encre', t:'p', c:2, d:7, w:3},
+  {n:'Grimoire ancien', t:'p', c:1, d:5, b:3, w:2},
+  {n:'Assassin sylvestre', t:'s', c:1, d:6, k:12},
+  {n:'Crocs du wyrm', t:'s', c:2, d:14, k:10},
+  {n:'Dague spectrale', t:'s', c:0, d:3, k:4},
+  {n:'Mur de granit', t:'r', c:2, d:0, b:20},
+  {n:'Lance runique', t:'p', c:1, d:6, w:1},
+  {n:'Sortilège arcanique', t:'p', c:2, d:12},
+];
+
+// Cartes monstres avec type + effet
+const MONSTER_CARDS = {
+  1: [
+    // Maraudeur Gobelin (5 cartes)
+    {monster:'Maraudeur Gobelin', icon:'👺', hp:30, atk:6, type:'r', effect:{t:'none', d:'Aucun effet spécial'}},
+    {monster:'Maraudeur Gobelin', icon:'👺', hp:30, atk:6, type:'p', effect:{t:'shield', d:'🛡️ Gagne 3 bouclier'}},
+    {monster:'Maraudeur Gobelin', icon:'👺', hp:30, atk:6, type:'s', effect:{t:'death', d:'💢 En mourant : 3 dégâts'}},
+    {monster:'Maraudeur Gobelin', icon:'👺', hp:30, atk:6, type:'r', effect:{t:'first', d:'⚡ Première attaque : +3 dégâts'}},
+    {monster:'Maraudeur Gobelin', icon:'👺', hp:30, atk:6, type:'p', effect:{t:'steal', d:'😈 Si contré : vole 5 or'}},
+    // Sentinelle Runique (5 cartes)
+    {monster:'Sentinelle Runique', icon:'🛡️', hp:35, atk:7, type:'r', effect:{t:'startshield', d:'🛡️ Commence avec 5 bouclier'}},
+    {monster:'Sentinelle Runique', icon:'🛡️', hp:35, atk:7, type:'p', effect:{t:'regen', d:'🔄 Récupère 2 PV/tour'}},
+    {monster:'Sentinelle Runique', icon:'🛡️', hp:35, atk:7, type:'s', effect:{t:'double', d:'⚔️ Attaque deux fois à tour de rôle'}},
+    {monster:'Sentinelle Runique', icon:'🛡️', hp:35, atk:7, type:'r', effect:{t:'shieldbreak', d:'🛡️ Ignore tes boucliers'}},
+    {monster:'Sentinelle Runique', icon:'🛡️', hp:35, atk:7, type:'p', effect:{t:'heal', d:'✨ Si avantage : te soigne de 3 PV'}},
+    // Liche Archiviste (5 cartes)
+    {monster:'Liche Archiviste', icon:'💀', hp:30, atk:7, type:'s', effect:{t:'stealcard', d:'📖 Vole une carte de ta main'}},
+    {monster:'Liche Archiviste', icon:'💀', hp:30, atk:7, type:'p', effect:{t:'revive', d:'👻 Ressuscite avec 10 PV une fois'}},
+    {monster:'Liche Archiviste', icon:'💀', hp:30, atk:7, type:'s', effect:{t:'nopick', d:'🔮 Tu ne pioches pas au prochain tour'}},
+    {monster:'Liche Archiviste', icon:'💀', hp:30, atk:7, type:'p', effect:{t:'drain', d:'💀 Draine 5 PV à chaque attaque'}},
+    {monster:'Liche Archiviste', icon:'💀', hp:30, atk:7, type:'s', effect:{t:'copy', d:'📚 Copie ta dernière carte'}}
+  ],
+  2: [
+    {monster:'Hydre des Marais', icon:'🐍', hp:45, atk:9, type:'r', effect:{t:'regen', d:'🐍 Récupère 3 PV/tour'}},
+    {monster:'Hydre des Marais', icon:'🐍', hp:45, atk:9, type:'s', effect:{t:'multi', d:'✂️ Attaque 2× pour 4 dégâts'}},
+    {monster:'Hydre des Marais', icon:'🐍', hp:45, atk:9, type:'p', effect:{t:'poison', d:'🧪 Empoisonné (−2 PV/tour × 3)'}},
+    {monster:'Hydre des Marais', icon:'🐍', hp:45, atk:9, type:'r', effect:{t:'rage', d:'💪 +3 dégâts si sous 50% PV'}},
+    {monster:'Hydre des Marais', icon:'🐍', hp:45, atk:9, type:'s', effect:{t:'pierce', d:'🌊 Ignore tes boucliers'}},
+    {monster:'Reine des Ronces', icon:'🧙', hp:50, atk:9, type:'p', effect:{t:'thorns', d:'🌹 2 dégâts quand tu pioches'}},
+    {monster:'Reine des Ronces', icon:'🧙', hp:50, atk:9, type:'r', effect:{t:'crown', d:'👑 +2 PV max à chaque tour'}},
+    {monster:'Reine des Ronces', icon:'🧙', hp:50, atk:9, type:'p', effect:{t:'healall', d:'🌿 Soigne tous les monstres de 5 PV'}},
+    {monster:'Reine des Ronces', icon:'🧙', hp:50, atk:9, type:'s', effect:{t:'counterattack', d:'🗡️ Contre-attaque 5 dégâts si contré'}},
+    {monster:'Reine des Ronces', icon:'🧙', hp:50, atk:9, type:'p', effect:{t:'lifesteal', d:'💐 +10 PV si te tue'}},
+    {monster:'Liche Archiviste', icon:'💀', hp:40, atk:8, type:'s', effect:{t:'stealcard', d:'📖 Vole une carte'}},
+    {monster:'Liche Archiviste', icon:'💀', hp:40, atk:8, type:'p', effect:{t:'revive', d:'👻 Ressuscite avec 10 PV'}},
+    {monster:'Liche Archiviste', icon:'💀', hp:40, atk:8, type:'s', effect:{t:'nopick', d:'🔮 Pas de pioche au prochain tour'}},
+    {monster:'Liche Archiviste', icon:'💀', hp:40, atk:8, type:'p', effect:{t:'drain', d:'💀 Draine 5 PV'}},
+    {monster:'Liche Archiviste', icon:'💀', hp:40, atk:8, type:'s', effect:{t:'copy', d:'📚 Copie ta dernière carte'}},
+    {monster:'Maraudeur Gobelin', icon:'👺', hp:35, atk:8, type:'r', effect:{t:'buff', d:'🎲 50% +3 PV max'}},
+    {monster:'Maraudeur Gobelin', icon:'👺', hp:35, atk:8, type:'p', effect:{t:'shield', d:'🛡️ Gagne 5 bouclier à l\'attaque'}},
+    {monster:'Maraudeur Gobelin', icon:'👺', hp:35, atk:8, type:'s', effect:{t:'death', d:'💢 Inflige 5 dégâts en mourant'}},
+    {monster:'Maraudeur Gobelin', icon:'👺', hp:35, atk:8, type:'r', effect:{t:'first', d:'⚡ +5 dégâts première attaque'}},
+    {monster:'Maraudeur Gobelin', icon:'👺', hp:35, atk:8, type:'p', effect:{t:'steal', d:'😈 Prend 10 or si contré'}}
+  ],
+  3: [
+    {monster:'Golem de Cristal', icon:'💎', hp:55, atk:10, type:'r', effect:{t:'armor', d:'💎 Réduit les dégâts de 3'}},
+    {monster:'Golem de Cristal', icon:'💎', hp:55, atk:10, type:'p', effect:{t:'reflect', d:'🔷 Renvoie 2 dégâts quand attaqué'}},
+    {monster:'Golem de Cristal', icon:'💎', hp:55, atk:10, type:'r', effect:{t:'build', d:'🏗️ Gagne 5 bouclier/tour'}},
+    {monster:'Golem de Cristal', icon:'💎', hp:55, atk:10, type:'s', effect:{t:'charge', d:'⚡ +5 dégâts si n\'a pas attaqué'}},
+    {monster:'Golem de Cristal', icon:'💎', hp:55, atk:10, type:'r', effect:{t:'explode', d:'💥 Explose pour 8 dégâts en mourant'}},
+    {monster:'Spectre des Brumes', icon:'👻', hp:50, atk:11, type:'s', effect:{t:'phase', d:'👻 Ignore tes 3 premiers boucliers'}},
+    {monster:'Spectre des Brumes', icon:'👻', hp:50, atk:11, type:'p', effect:{t:'fog', d:'🌫️ Tu ne vois pas sa posture'}},
+    {monster:'Spectre des Brumes', icon:'👻', hp:50, atk:11, type:'s', effect:{t:'teleport', d:'💨 Change de posture à chaque tour'}},
+    {monster:'Spectre des Brumes', icon:'👻', hp:50, atk:11, type:'p', effect:{t:'fear', d:'😱 Tu perds 1 énergie/tour'}},
+    {monster:'Spectre des Brumes', icon:'👻', hp:50, atk:11, type:'s', effect:{t:'possess', d:'👁️ Copie ta posture'}},
+    {monster:'Drake des Cendres', icon:'🔥', hp:60, atk:11, type:'r', effect:{t:'fire', d:'🔥 4 dégâts à chaque attaque'}},
+    {monster:'Drake des Cendres', icon:'🔥', hp:60, atk:11, type:'s', effect:{t:'fly', d:'🦅 Ignore ton bouclier 2 tours'}},
+    {monster:'Drake des Cendres', icon:'🔥', hp:60, atk:11, type:'r', effect:{t:'enrage', d:'🔥 +2 dégâts par tour passé'}},
+    {monster:'Drake des Cendres', icon:'🔥', hp:60, atk:11, type:'p', effect:{t:'feathers', d:'🪶 2 dégâts quand tu pioches'}},
+    {monster:'Drake des Cendres', icon:'🔥', hp:60, atk:11, type:'r', effect:{t:'deathfire', d:'💀 Explose pour 6 dégâts en mourant'}},
+    {monster:'Nécromancien', icon:'🧟', hp:55, atk:9, type:'p', effect:{t:'raise', d:'🧟 Ressuscite un monstre mort'}},
+    {monster:'Nécromancien', icon:'🧟', hp:55, atk:9, type:'s', effect:{t:'soul', d:'💀 Vole 5 PV à chaque attaque'}},
+    {monster:'Nécromancien', icon:'🧟', hp:55, atk:9, type:'p', effect:{t:'curse', d:'📿 Pas de soin possible (3 tours)'}},
+    {monster:'Nécromancien', icon:'🧟', hp:55, atk:9, type:'s', effect:{t:'tomb', d:'⚰️ +10 PV s\'il te tue'}},
+    {monster:'Nécromancien', icon:'🧟', hp:55, atk:9, type:'p', effect:{t:'essence', d:'👻 Copie les PV d\'un monstre mort'}},
+    {monster:'Champion des Abysses', icon:'⚔️', hp:60, atk:11, type:'r', effect:{t:'chaos', d:'⚔️ Alterne +3 et −3 dégâts'}},
+    {monster:'Champion des Abysses', icon:'⚔️', hp:60, atk:11, type:'s', effect:{t:'parry', d:'🛡️ 50% d\'annuler une attaque'}},
+    {monster:'Champion des Abysses', icon:'⚔️', hp:60, atk:11, type:'r', effect:{t:'fast', d:'⚡ Attaque deux fois pour 6 dégâts'}},
+    {monster:'Champion des Abysses', icon:'⚔️', hp:60, atk:11, type:'s', effect:{t:'berserk', d:'🔥 Double ses dégâts sous 20 PV'}},
+    {monster:'Champion des Abysses', icon:'⚔️', hp:60, atk:11, type:'r', effect:{t:'replicate', d:'💢 Contre-attaque le double'}}
+  ],
+  4: [
+    {monster:'Champion des Abysses', icon:'⚔️', hp:70, atk:13, type:'r', effect:{t:'chaos', d:'⚔️ Alterne +3 et −3 dégâts'}},
+    {monster:'Champion des Abysses', icon:'⚔️', hp:70, atk:13, type:'s', effect:{t:'parry', d:'🛡️ 50% d\'annuler une attaque'}},
+    {monster:'Champion des Abysses', icon:'⚔️', hp:70, atk:13, type:'r', effect:{t:'fast', d:'⚡ Attaque deux fois pour 6 dégâts'}},
+    {monster:'Champion des Abysses', icon:'⚔️', hp:70, atk:13, type:'s', effect:{t:'berserk', d:'🔥 Double ses dégâts sous 20 PV'}},
+    {monster:'Champion des Abysses', icon:'⚔️', hp:70, atk:13, type:'r', effect:{t:'replicate', d:'💢 Contre-attaque le double'}},
+    {monster:'Champion des Abysses', icon:'⚔️', hp:70, atk:13, type:'p', effect:{t:'champion', d:'👑 +5 PV/tour tant qu\'un ally vit'}},
+    {monster:'Champion des Abysses', icon:'⚔️', hp:70, atk:13, type:'s', effect:{t:'duality', d:'🗡️ Change de posture à chaque attaque'}},
+    {monster:'Champion des Abysses', icon:'⚔️', hp:70, atk:13, type:'r', effect:{t:'execute', d:'💀 +10 dégâts si tu es sous 15 PV'}},
+    {monster:'Champion des Abysses', icon:'⚔️', hp:70, atk:13, type:'p', effect:{t:'legendary', d:'🛡️ Immunisé contre les statuts'}},
+    {monster:'Champion des Abysses', icon:'⚔️', hp:70, atk:13, type:'r', effect:{t:'laststand', d:'🏆 À 1 PV : +10 bouclier et +5 dégâts'}},
+    {monster:'Terreur des Brumes', icon:'🌫️', hp:65, atk:12, type:'p', effect:{t:'totalfog', d:'🌫️ Tu ne vois jamais sa posture'}},
+    {monster:'Terreur des Brumes', icon:'🌫️', hp:65, atk:12, type:'s', effect:{t:'mass steal', d:'👻 Vole 3 cartes de ta main'}},
+    {monster:'Terreur des Brumes', icon:'🌫️', hp:65, atk:12, type:'p', effect:{t:'dread', d:'😱 Tu perds 1 énergie/tour'}},
+    {monster:'Terreur des Brumes', icon:'🌫️', hp:65, atk:12, type:'s', effect:{t:'masstele', d:'💨 Change ta posture à chaque tour'}},
+    {monster:'Terreur des Brumes', icon:'🌫️', hp:65, atk:12, type:'p', effect:{t:'souldrain', d:'🩸 Vole 5 PV à chaque attaque'}},
+    {monster:'Terreur des Brumes', icon:'🌫️', hp:65, atk:12, type:'s', effect:{t:'eye', d:'👁️ Copie ta meilleure carte'}},
+    {monster:'Terreur des Brumes', icon:'🌫️', hp:65, atk:12, type:'p', effect:{t:'tide', d:'🌊 Ignore tous tes boucliers 2 tours'}},
+    {monster:'Terreur des Brumes', icon:'🌫️', hp:65, atk:12, type:'s', effect:{t:'appear', d:'💀 Ressuscite avec 30 PV'}},
+    {monster:'Terreur des Brumes', icon:'🌫️', hp:65, atk:12, type:'p', effect:{t:'prescience', d:'🕯️ Voit ta prochaine carte'}},
+    {monster:'Terreur des Brumes', icon:'🌫️', hp:65, atk:12, type:'s', effect:{t:'speed', d:'⚡ Attaque en dernier, ignore les contres'}},
+    {monster:'Colosse de Lava', icon:'🌋', hp:75, atk:14, type:'r', effect:{t:'lava', d:'🌋 3 dégâts à chaque tour'}},
+    {monster:'Colosse de Lava', icon:'🌋', hp:75, atk:14, type:'r', effect:{t:'rock', d:'🪨 Réduit les dégâts de 4'}},
+    {monster:'Colosse de Lava', icon:'🌋', hp:75, atk:14, type:'s', effect:{t:'erupt', d:'💥 10 dégâts tous les 3 tours'}},
+    {monster:'Colosse de Lava', icon:'🌋', hp:75, atk:14, type:'r', effect:{t:'magma', d:'🔥 Récupère 5 PV/tour'}},
+    {monster:'Colosse de Lava', icon:'🌋', hp:75, atk:14, type:'p', effect:{t:'immobile', d:'🗿 Ne change jamais de posture'}},
+    {monster:'Colosse de Lava', icon:'🌋', hp:75, atk:14, type:'r', effect:{t:'crystal', d:'💎 Renvoie 3 dégâts quand attaqué'}},
+    {monster:'Colosse de Lava', icon:'🌋', hp:75, atk:14, type:'s', effect:{t:'trail', d:'🌋 Laisse une traînée (2 dégâts/pioche)'}},
+    {monster:'Colosse de Lava', icon:'🌋', hp:75, atk:14, type:'r', effect:{t:'pressure', d:'⚡ +5 dégâts si attaqué 2 tours de suite'}},
+    {monster:'Colosse de Lava', icon:'🌋', hp:75, atk:14, type:'p', effect:{t:'mountain', d:'🏔️ Immunisé contre le déplacement'}},
+    {monster:'Colosse de Lava', icon:'🌋', hp:75, atk:14, type:'r', effect:{t:'lasterupt', d:'💀 Explose pour 15 dégâts en mourant'}},
+    {monster:'Ombre Primordiale', icon:'🌑', hp:68, atk:13, type:'p', effect:{t:'darkness', d:'🌑 Cache ta posture 2 tours'}},
+    {monster:'Ombre Primordiale', icon:'🌑', hp:68, atk:13, type:'s', effect:{t:'control', d:'👻 Contrôle une de tes cartes'}},
+    {monster:'Ombre Primordiale', icon:'🌑', hp:68, atk:13, type:'p', effect:{t:'maxdrain', d:'💀 Vole 8 PV au tour le plus fort'}},
+    {monster:'Ombre Primordiale', icon:'🌑', hp:68, atk:13, type:'s', effect:{t:'fog', d:'🌫️ Ignore tous tes boucliers'}},
+    {monster:'Ombre Primordiale', icon:'🌑', hp:68, atk:13, type:'p', effect:{t:'teleport', d:'⚡ Change de posture à chaque attaque'}},
+    {monster:'Ombre Primordiale', icon:'🌑', hp:68, atk:13, type:'s', effect:{t:'primordialfear', d:'😱 Tu perds 2 énergie/tour'}},
+    {monster:'Ombre Primordiale', icon:'🌑', hp:68, atk:13, type:'p', effect:{t:'massdrain', d:'🩸 Vole 5 PV à chaque attaque'}},
+    {monster:'Ombre Primordiale', icon:'🌑', hp:68, atk:13, type:'s', effect:{t:'allsee', d:'👁️ Voit ta prochaine carte'}},
+    {monster:'Ombre Primordiale', icon:'🌑', hp:68, atk:13, type:'p', effect:{t:'overspeed', d:'💨 Attaque en premier toujours'}},
+    {monster:'Ombre Primordiale', icon:'🌑', hp:68, atk:13, type:'s', effect:{t:'eclipse', d:'🌑 Aucun soin possible 3 tours'}}
+  ],
+  5: [
+    {monster:'Vorthax le Dévoreur', icon:'🐉', hp:100, atk:16, boss:true, type:'r', effect:{t:'devour', d:'🐉 Mange une carte de ta main/tour'}},
+    {monster:'Vorthax le Dévoreur', icon:'🐉', hp:100, atk:16, boss:true, type:'s', effect:{t:'breath', d:'🔥 8 dégâts tous les 3 tours'}},
+    {monster:'Vorthax le Dévoreur', icon:'🐉', hp:100, atk:16, boss:true, type:'p', effect:{t:'regen', d:'💚 Récupère 10 PV/tour avec boucliers'}},
+    {monster:'Vorthax le Dévoreur', icon:'🐉', hp:100, atk:16, boss:true, type:'r', effect:{t:'fury', d:'⚡ Double ses attaques sous 30 PV'}},
+    {monster:'Vorthax le Dévoreur', icon:'🐉', hp:100, atk:16, boss:true, type:'p', effect:{t:'gold', d:'👑 Vole 10 or à chaque joueur/tour'}},
+    {monster:'Vorthax le Dévoreur', icon:'🐉', hp:100, atk:16, boss:true, type:'r', effect:{t:'scales', d:'🛡️ Réduit tous les dégâts de 5'}},
+    {monster:'Vorthax le Dévoreur', icon:'🐉', hp:100, atk:16, boss:true, type:'s', effect:{t:'fly', d:'💨 Ignore tes boucliers 2 tours/4 tours'}},
+    {monster:'Vorthax le Dévoreur', icon:'🐉', hp:100, atk:16, boss:true, type:'p', effect:{t:'eternal', d:'😈 Vous ne pouvez pas vous soigner'}},
+    {monster:'Vorthax le Dévoreur', icon:'🐉', hp:100, atk:16, boss:true, type:'r', effect:{t:'furydeath', d:'💥 Explose pour 20 dégâts en mourant'}},
+    {monster:'Vorthax le Dévoreur', icon:'🐉', hp:100, atk:16, boss:true, type:'s', effect:{t:'learn', d:'🐲 Copie ta meilleure carte jouée'}},
+    {monster:'Malachite le Corrompu', icon:'💚', hp:90, atk:14, boss:true, type:'p', effect:{t:'corrupt', d:'💚 Transforme une carte en carte maudite'}},
+    {monster:'Malachite le Corrompu', icon:'💚', hp:90, atk:14, boss:true, type:'s', effect:{t:'pump', d:'🩸 Vole 5 PV à chaque attaque'}},
+    {monster:'Malachite le Corrompu', icon:'💚', hp:90, atk:14, boss:true, type:'p', effect:{t:'spread', d:'🌿 Infecte avec son effet'}},
+    {monster:'Malachite le Corrompu', icon:'💚', hp:90, atk:14, boss:true, type:'s', effect:{t:'potion', d:'🧪 Empoisonné (−3 PV/tour × 4)'}},
+    {monster:'Malachite le Corrompu', icon:'💚', hp:90, atk:14, boss:true, type:'p', effect:{t:'king', d:'👑 +3 PV max/tour'}},
+    {monster:'Malachite le Corrompu', icon:'💚', hp:90, atk:14, boss:true, type:'r', effect:{t:'regrow', d:'🌱 Récupère 8 PV/tour'}},
+    {monster:'Malachite le Corrompu', icon:'💚', hp:90, atk:14, boss:true, type:'s', effect:{t:'swarm', d:'🦟 Invoque 2 insectes (10 PV)'}},
+    {monster:'Malachite le Corrompu', icon:'💚', hp:90, atk:14, boss:true, type:'p', effect:{t:'plague', d:'💀 Pas de pioche 1 carte/tour'}},
+    {monster:'Malachite le Corrompu', icon:'💚', hp:90, atk:14, boss:true, type:'s', effect:{t:'spores', d:'🍄 2 dégâts à chaque pioche'}},
+    {monster:'Malachite le Corrompu', icon:'💚', hp:90, atk:14, boss:true, type:'p', effect:{t:'storm', d:'🌪️ 5 dégâts tous les 3 tours'}},
+    {monster:'Nyx la Faucheuse', icon:'💀', hp:95, atk:15, boss:true, type:'s', effect:{t:'reap', d:'⚰️ Exécute si tu es sous 10 PV'}},
+    {monster:'Nyx la Faucheuse', icon:'💀', hp:95, atk:15, boss:true, type:'p', effect:{t:'minjdrain', d:'🩸 Vole 10 PV au joueur le plus faible'}},
+    {monster:'Nyx la Faucheuse', icon:'💀', hp:95, atk:15, boss:true, type:'s', effect:{t:'hourglass', d:'⏳ Retarde ton prochain tour'}},
+    {monster:'Nyx la Faucheuse', icon:'💀', hp:95, atk:15, boss:true, type:'p', effect:{t:'specter', d:'👻 Ignore tous tes boucliers'}},
+    {monster:'Nyx la Faucheuse', icon:'💀', hp:95, atk:15, boss:true, type:'s', effect:{t:'dance', d:'💀 Attaque deux fois pour 7 dégâts'}},
+    {monster:'Nyx la Faucheuse', icon:'💀', hp:95, atk:15, boss:true, type:'p', effect:{t:'candle', d:'🕯️ +15 PV si te tue'}},
+    {monster:'Nyx la Faucheuse', icon:'💀', hp:95, atk:15, boss:true, type:'s', effect:{t:'deathfear', d:'😱 Tu perds 2 énergie au prochain tour'}},
+    {monster:'Nyx la Faucheuse', icon:'💀', hp:95, atk:15, boss:true, type:'r', effect:{t:'shadowspeed', d:'⚡ Attaque en premier, change de posture'}},
+    {monster:'Nyx la Faucheuse', icon:'💀', hp:95, atk:15, boss:true, type:'s', effect:{t:'lastharvest', d:'💀 15 dégâts en mourant'}},
+    {monster:'Nyx la Faucheuse', icon:'💀', hp:95, atk:15, boss:true, type:'p', effect:{t:'eclipse', d:'🌑 Cache ta posture 2 tours'}}
+  ]
+};
+
+// ============ ÉTAT DU JEU ============
+let S = {};
+
+function startGame() {
+  S = {
+    hp: 50, maxHp: 50, gold: 20,
+    deck: JSON.parse(JSON.stringify(BASE_CARDS)),
+    level: 1,
+    mode: 'map',
+    log: []
+  };
+  render();
+}
+
+function addLog(msg, type='net') {
+  S.log.push({msg, type});
+  if (S.log.length > 20) S.log.shift();
+}
+
+function shuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function randomOf(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function rand(n) { return Math.floor(Math.random() * n); }
+
+// ============ COMBAT ============
+function startFight() {
+  // Choisir un monstre au hasard du niveau
+  const levelCards = MONSTER_CARDS[S.level];
+  const monsterNames = [...new Set(levelCards.map(c => c.monster))];
+  const chosenMonster = randomOf(monsterNames);
+  const monsterCards = levelCards.filter(c => c.monster === chosenMonster);
+
+  // Créer le deck de cartes du monstre (toutes ses cartes avec effets)
+  S.foe = {
+    name: chosenMonster,
+    icon: monsterCards[0].icon,
+    hp: monsterCards[0].hp,
+    maxHp: monsterCards[0].hp,
+    atk: monsterCards[0].atk + rand(3),
+    boss: monsterCards[0].boss || false,
+    shield: 0,
+    // Deck de cartes du monstre (mélangé)
+    deck: shuffle([...monsterCards]),
+    disc: []
+  };
+
+  S.draw = shuffle([...S.deck]);
+  S.disc = [];
+  S.hand = [];
+  S.energy = 3;
+  S.shield = 0;
+  S.last = null;
+  S.count = 0;
+  S.mode = 'fight';
+  S.log = [];
+  S.turn = 1;
+  S.monsterCardRevealed = false;
+  S.currentMonsterCard = null;
+
+  addLog(`👹 ${S.foe.name} apparaît !`, 'net');
+  addLog(`🃏 Il a ${S.foe.deck.length} cartes dans son deck`, 'net');
+
+  // Le monstre pioche sa première carte (cachée)
+  monsterDrawCard();
+
+  drawCards(5);
+  render();
+}
+
+function monsterDrawCard() {
+  if (S.foe.deck.length === 0) {
+    S.foe.deck = shuffle([...S.foe.disc]);
+    S.foe.disc = [];
+  }
+  if (S.foe.deck.length > 0) {
+    S.currentMonsterCard = S.foe.deck.pop();
+    S.monsterCardRevealed = false;
+    // La posture du monstre est déterminée par le TYPE de sa carte
+    S.sign = S.currentMonsterCard.type;
+    addLog(`🃏 Le monstre pioche une carte... (type caché)`, 'net');
+  }
+}
+
+function revealMonsterCard() {
+  if (!S.monsterCardRevealed && S.currentMonsterCard) {
+    S.monsterCardRevealed = true;
+    const c = S.currentMonsterCard;
+    addLog(`🎴 Carte monstre révélée : ${TYPES[c.type].icon} ${TYPES[c.type].name} — ${c.effect.d}`, 'net');
+  }
+}
+
+function drawCards(n) {
+  for (let i = 0; i < n; i++) {
+    if (S.draw.length === 0) {
+      S.draw = shuffle([...S.disc]);
+      S.disc = [];
+    }
+    if (S.draw.length > 0) S.hand.push(S.draw.pop());
+  }
+}
+
+function getAdvantage(cardType) {
+  if (cardType === S.sign) return 'win';
+  if (BEATS[S.sign] === cardType) return 'lose';
+  return 'net';
+}
+
+function playCard(idx) {
+  const card = S.hand[idx];
+  if (S.mode !== 'fight' || card.c > S.energy) return;
+
+  // Révéler la carte du monstre à la première carte jouée
+  revealMonsterCard();
+
+  const adv = getAdvantage(card.t);
+  const combo = adv !== 'lose' && card.t === 's' && S.last === 's';
+
+  S.energy -= card.c;
+  S.hand.splice(idx, 1);
+  S.disc.push(card);
+
+  let dmg = card.d + (combo ? (card.k || 0) : 0);
+
+  if (adv === 'win') dmg += 2;
+  if (adv === 'lose') dmg -= 2;
+  dmg = Math.max(0, dmg);
+
+  // Appliquer la réduction d'armure du monstre
+  const e = S.currentMonsterCard.effect;
+  if (e.t === 'armor') dmg = Math.max(1, dmg - 3);
+  if (e.t === 'rock') dmg = Math.max(1, dmg - 4);
+  if (e.t === 'scales') dmg = Math.max(1, dmg - 5);
+
+  S.foe.hp -= dmg;
+
+  let msg = '';
+  if (adv === 'win') msg += `✅ Avantage ! +2 dégâts. `;
+  if (adv === 'lose') msg += `❌ Contré ! −2 dégâts. `;
+  if (adv === 'net') msg += `➖ Neutre. `;
+  if (combo) msg += `⚡ Combo ! `;
+  msg += `${dmg} dégâts.`;
+
+  if (adv === 'lose') {
+    S.hp -= 2;
+    msg += ` Tu subis 2 dégâts.`;
+    if (e.t === 'steal' && S.gold >= 5) { S.gold -= 5; msg += ` Il vole 5 or !`; }
+    if (e.t === 'counterattack') { S.hp -= 5; msg += ` Contre-attaque : −5 PV !`; }
+  }
+
+  if (adv !== 'lose') {
+    if (card.b) { S.shield += card.b; msg += ` 🛡️ +${card.b} bouclier.`; }
+    if (card.w) { drawCards(card.w); msg += ` 📖 Pioche ${card.w}.`; }
+  }
+
+  // Effets du monstre quand attaqué
+  if (e.t === 'reflect') { S.hp -= 2; msg += ` 🔷 Renvoi : −2 PV.`; }
+  if (e.t === 'crystal') { S.hp -= 3; msg += ` 💎 Renvoi : −3 PV.`; }
+  if (e.t === 'thorns' || e.t === 'feathers' || e.t === 'spores' || e.t === 'trail') { S.hp -= 2; msg += ` 📖 Pioche : −2 PV.`; }
+
+  S.msg = msg;
+  addLog(msg, adv);
+
+  if (S.hp <= 0) return endGame(false);
+  if (S.foe.hp <= 0) return winFight();
+
+  S.last = card.t;
+  S.count++;
+
+  render();
+}
+
+function endTurn() {
+  if (S.mode !== 'fight') return;
+
+  const e = S.currentMonsterCard.effect;
+  let atk = S.foe.atk;
+
+  // Effets d'attaque
+  if (e.t === 'first' && S.turn === 1) atk += 3;
+  if (e.t === 'rage' && S.foe.hp < S.foe.maxHp / 2) atk += 3;
+  if (e.t === 'enrage') atk += (S.turn - 1) * 2;
+  if (e.t === 'berserk' && S.foe.hp < 20) atk *= 2;
+  if (e.t === 'fury' && S.foe.hp < 30) atk *= 2;
+  if (e.t === 'chaos') atk += (S.turn % 2 === 0 ? 3 : -3);
+
+  // Attaque du monstre
+  if (e.t === 'double' || e.t === 'fast' || e.t === 'dance') {
+    let hit1 = Math.max(0, Math.floor(atk/2) + rand(3) - S.shield);
+    let hit2 = Math.max(0, Math.floor(atk/2) + rand(3) - S.shield);
+    S.hp -= hit1 + hit2;
+    addLog(`⚔️ ${S.foe.name} attaque deux fois : −${hit1 + hit2} PV !`, 'lose');
+  } else if (e.t === 'multi') {
+    let hit1 = Math.max(0, 4 - S.shield);
+    let hit2 = Math.max(0, 4 - S.shield);
+    S.hp -= hit1 + hit2;
+    addLog(`✂️ Les têtes attaquent : −${hit1 + hit2} PV !`, 'lose');
+  } else {
+    let hit = Math.max(0, atk + rand(4) - S.shield);
+    if (e.t === 'pierce' || e.t === 'phase' || e.t === 'specter' || (e.t === 'fly' && S.turn <= 2) || (e.t === 'tide' && S.turn <= 2)) {
+      hit = atk + rand(4);
+    }
+    S.hp -= hit;
+    addLog(`⚔️ ${S.foe.name} attaque : −${hit} PV !`, 'lose');
+  }
+
+  // Effets de fin de tour
+  if (e.t === 'regen' || e.t === 'regrow' || e.t === 'magma') {
+    const heal = e.t === 'regen' ? (S.foe.name.includes('Hydre') ? 3 : 10) : e.t === 'regrow' ? 8 : 5;
+    S.foe.hp = Math.min(S.foe.maxHp, S.foe.hp + heal);
+    addLog(`💚 ${S.foe.name} récupère ${heal} PV !`, 'net');
+  }
+  if (e.t === 'build') { S.foe.shield += 5; addLog('🏗️ Le monstre gagne 5 bouclier !', 'net'); }
+  if (e.t === 'lava') { S.hp -= 3; addLog('🌋 Lava : −3 PV !', 'lose'); }
+  if (e.t === 'drain' || e.t === 'soul' || e.t === 'souldrain' || e.t === 'massdrain' || e.t === 'pump') {
+    S.hp = Math.max(0, S.hp - 5);
+    S.foe.hp = Math.min(S.foe.maxHp, S.foe.hp + 5);
+    addLog(`🩸 Le monstre draine 5 PV !`, 'lose');
+  }
+  if (e.t === 'breath' && S.turn % 3 === 0) { S.hp -= 8; addLog('🔥 Souffle de dragon : −8 PV !', 'lose'); }
+  if (e.t === 'erupt' && S.turn % 3 === 0) { S.hp -= 10; addLog('💥 Éruption : −10 PV !', 'lose'); }
+  if (e.t === 'storm' && S.turn % 3 === 0) { S.hp -= 5; addLog('🌪️ Tempête : −5 PV !', 'lose'); }
+  if (e.t === 'teleport' || e.t === 'masstele' || e.t === 'duality' || e.t === 'shadowspeed' || e.t === 'fog' || e.t === 'totalfog') {
+    // Ces effets changent la posture, mais la nouvelle carte sera tirée au prochain tour
+  }
+
+  if (S.hp <= 0) return endGame(false);
+
+  // Le monstre pioche une NOUVELLE carte pour le prochain tour
+  S.foe.disc.push(S.currentMonsterCard);
+  monsterDrawCard();
+
+  // Préparer le prochain tour du joueur
+  S.disc.push(...S.hand);
+  S.hand = [];
+  S.energy = 3;
+  S.shield = 0;
+  S.last = null;
+  S.turn++;
+  S.monsterCardRevealed = false;
+
+  if (e.t === 'nopick') {
+    addLog('🔮 Tu ne pioches pas ce tour !', 'lose');
+  } else {
+    drawCards(5);
+  }
+
+  S.msg = `Tour ${S.turn} — Le monstre a pioché une nouvelle carte...`;
+  render();
+}
+
+function winFight() {
+  S.mode = 'reward';
+  const gold = 20 + rand(11);
+  S.gold += gold;
+  S.hp = Math.min(S.maxHp, S.hp + 5);
+  addLog(`🏆 Victoire ! +${gold} or, +5 PV`, 'win');
+  render();
+}
+
+function endGame(won) {
+  S.mode = won ? 'victory' : 'defeat';
+  render();
+}
+
+function nextLevel() {
+  if (S.level >= 5) {
+    S.mode = 'victory';
+  } else {
+    S.level++;
+    S.loot = shuffle([...LOOT]).slice(0, 3);
+    S.mode = 'loot';
+  }
+  render();
+}
+
+function takeLoot(idx) {
+  if (idx >= 0 && S.loot[idx]) {
+    S.deck.push(S.loot[idx]);
+  }
+  S.mode = 'map';
+  render();
+}
+
+// ============ RENDU ============
+function barHTML(current, max, shield = 0) {
+  const hpPercent = Math.max(0, Math.min(100, current / max * 100));
+  const shPercent = Math.max(0, Math.min(100, shield / max * 100));
+  return `<div class="bar">
+    <div class="fill hp" style="width:${hpPercent}%"></div>
+    ${shield > 0 ? `<div class="fill sh" style="width:${shPercent}%;margin-left:${hpPercent}%"></div>` : ''}
+    <span>${Math.max(0, current)} / ${max}${shield > 0 ? ` 🛡️ ${shield}` : ''}</span>
+  </div>`;
+}
+
+function cardHTML(card, idx, playable, showAdv = false) {
+  const t = TYPES[card.t];
+  const adv = showAdv && S.mode === 'fight' && S.monsterCardRevealed ? getAdvantage(card.t) : null;
+  const advBadge = adv ? `<div class="c-adv adv-${adv}">${adv === 'win' ? '✅ +2' : adv === 'lose' ? '❌ −2' : '➖ 0'}</div>` : '';
+  const stats = [];
+  if (card.d) stats.push(`⚔️${card.d}`);
+  if (card.b) stats.push(`🛡️+${card.b}`);
+  if (card.w) stats.push(`📖${card.w}`);
+  if (card.k) stats.push(`⚡+${card.k}`);
+  return `<div class="card ${card.t} ${playable ? '' : 'disabled'}" onclick="${playable ? `playCard(${idx})` : ''}">
+    <div class="c-cost">${card.c}</div>
+    <div class="c-icon">${t.icon}</div>
+    <div class="c-name">${card.n}</div>
+    <div class="c-stats">${stats.join(' ')}</div>
+    ${advBadge}
+  </div>`;
+}
+
+function energyHTML() {
+  let orbs = '';
+  for (let i = 0; i < 3; i++) {
+    orbs += `<div class="energy-orb ${i >= S.energy ? 'empty' : ''}"></div>`;
+  }
+  return `<div class="energy">${orbs}</div>`;
+}
+
+function levelTrackHTML() {
+  let dots = '';
+  for (let i = 1; i <= 5; i++) {
+    const cls = i < S.level ? 'done' : i === S.level ? 'active' : '';
+    const icon = i === 5 ? '👑' : '⭐';
+    dots += `<div class="level-dot ${cls}">${icon}</div>`;
+  }
+  return `<div class="level-track">${dots}</div>`;
+}
+
+function logHTML() {
+  if (!S.log || S.log.length === 0) return '';
+  return `<div class="log">${S.log.map(l => `<p class="${l.type}">${l.msg}</p>`).join('')}</div>`;
+}
+
+function monsterCardHTML() {
+  if (!S.currentMonsterCard) return '';
+  const c = S.currentMonsterCard;
+  if (S.monsterCardRevealed) {
+    return `<div class="monster-card-slot revealed" style="border-color:${TYPES[c.type].color}">
+      <div style="text-align:center">
+        <div style="font-size:1.5rem">${TYPES[c.type].icon}</div>
+        <div style="font-size:0.6rem">${TYPES[c.type].name}</div>
+      </div>
+    </div>`;
+  }
+  return `<div class="monster-card-slot">🃏</div>`;
+}
+
+function render() {
+  const g = document.getElementById('game');
+
+  if (S.mode === 'start' || !S.mode) {
+    g.innerHTML = `
+      <h1>⚔️ Les Trois Arcanes ⚔️</h1>
+      <div class="box center">
+        <div class="big-icon">🎴</div>
+        <h2>Jeu de cartes tactique</h2>
+        <p>Le monstre pioche une carte chaque tour.<br>Son type détermine sa posture — cachée jusqu'à ta première carte !</p>
+        <button class="btn" onclick="startGame()">▶️ Commencer l'aventure</button>
+      </div>
+      <div class="box">
+        <h3>📖 Nouveautés</h3>
+        <p>🃏 <b>Cartes monstres typées</b> : chaque carte a un type (⛰️📜🗡️) qui détermine la posture</p>
+        <p>👀 <b>Posture cachée</b> : révélée après ta première carte jouée</p>
+        <p>🔄 <b>Nouveau tour</b> : le monstre pioche une nouvelle carte</p>
+      </div>`;
+    return;
+  }
+
+  if (S.mode === 'map') {
+    g.innerHTML = `
+      <h1>⚔️ Les Trois Arcanes</h1>
+      ${levelTrackHTML()}
+      <div class="box center">
+        <h2>Niveau ${S.level} / 5</h2>
+        <p>❤️ ${S.hp}/${S.maxHp} PV &nbsp; 💰 ${S.gold} or &nbsp; 🃏 ${S.deck.length} cartes</p>
+        <p style="margin:15px 0">Prochain adversaire : un monstre de niveau ${S.level}<br>
+        <small style="color:#888">Il piochera des cartes typées ⛰️📜🗡️</small></p>
+        <button class="btn btn-danger" onclick="startFight()">⚔️ Affronter le monstre</button>
+      </div>
+      ${logHTML()}`;
+    return;
+  }
+
+  if (S.mode === 'fight') {
+    const F = S.foe;
+    const postureVisible = S.monsterCardRevealed;
+    const postureHTML = postureVisible
+      ? `<div class="posture ${S.sign}">${TYPES[S.sign].icon} ${TYPES[S.sign].name}</div>`
+      : `<div class="posture hidden">❓ Posture cachée</div>`;
+
+    const mc = S.currentMonsterCard;
+    const effectHTML = S.monsterCardRevealed && mc
+      ? `<div class="effect-reveal"><b>🎴 Effet :</b> ${mc.effect.d}</div>`
+      : `<div class="effect-reveal" style="opacity:0.5"><b>🎴 Effet :</b> ❓ Caché — joue une carte pour révéler</div>`;
+
+    g.innerHTML = `
+      <h1 style="font-size:1.3rem">Niveau ${S.level} ${S.level === 5 ? '👑' : '⭐'}</h1>
+      ${levelTrackHTML()}
+
+      <div class="box monster-display">
+        <div class="monster-icon">${F.icon}</div>
+        <div class="monster-name">${F.name} ${F.boss ? '👑' : ''}</div>
+        <div class="monster-stats">⚔️ Attaque : ${F.atk}–${F.atk + 3} &nbsp; 🃏 Deck: ${F.deck.length} cartes</div>
+        ${barHTML(F.hp, F.maxHp, F.shield)}
+        <div style="margin:10px 0">
+          <span style="font-size:0.8rem;color:#888">Carte du monstre :</span>
+          ${monsterCardHTML()}
+        </div>
+        ${postureHTML}
+        ${effectHTML}
+      </div>
+
+      <div class="msg info">${S.msg || 'À toi de jouer !'}</div>
+      ${logHTML()}
+
+      <div class="box">
+        <div class="row">
+          <span class="stat">❤️ ${Math.max(0, S.hp)}/${S.maxHp}</span>
+          <span>${energyHTML()} ${S.energy}/3</span>
+          <span class="stat">🛡️ ${S.shield}</span>
+        </div>
+        ${barHTML(S.hp, S.maxHp, S.shield)}
+      </div>
+
+      <h3 style="text-align:center;margin:10px 0">Ta main :</h3>
+      <div class="cards">
+        ${S.hand.map((c, i) => cardHTML(c, i, c.c <= S.energy, true)).join('')}
+      </div>
+
+      <div class="center">
+        <button class="btn btn-blue" onclick="endTurn()">⏭️ Finir le tour</button>
+      </div>`;
+    return;
+  }
+
+  if (S.mode === 'loot') {
+    g.innerHTML = `
+      <h1>🎁 Récompense</h1>
+      ${levelTrackHTML()}
+      <div class="box center">
+        <h2>Choisis une carte pour ton deck</h2>
+        <p>❤️ ${S.hp}/${S.maxHp} PV &nbsp; 💰 ${S.gold} or</p>
+      </div>
+      <div class="cards">
+        ${S.loot.map((c, i) => cardHTML(c, i, true, false).replace(`playCard(${i})`, `takeLoot(${i})`)).join('')}
+      </div>
+      <div class="center">
+        <button class="btn" onclick="takeLoot(-1)">Passer</button>
+      </div>`;
+    return;
+  }
+
+  if (S.mode === 'reward') {
+    g.innerHTML = `
+      <h1>🏆 Victoire !</h1>
+      ${levelTrackHTML()}
+      <div class="box center">
+        <div class="big-icon">🎉</div>
+        <h2>Monstre vaincu !</h2>
+        <p>❤️ ${S.hp}/${S.maxHp} PV &nbsp; 💰 ${S.gold} or</p>
+        <button class="btn" onclick="nextLevel()">➡️ Continuer</button>
+      </div>`;
+    return;
+  }
+
+  if (S.mode === 'victory') {
+    g.innerHTML = `
+      <h1>🏆 Victoire !</h1>
+      <div class="box center">
+        <div class="big-icon">👑</div>
+        <h2>Tu as battu les Trois Arcanes !</h2>
+        <p>❤️ ${S.hp}/${S.maxHp} PV &nbsp; 💰 ${S.gold} or &nbsp; 🃏 ${S.deck.length} cartes</p>
+        <button class="btn" onclick="startGame()">🔄 Nouvelle partie</button>
+      </div>`;
+    return;
+  }
+
+  if (S.mode === 'defeat') {
+    g.innerHTML = `
+      <h1>💀 Défaite</h1>
+      <div class="box center">
+        <div class="big-icon">💀</div>
+        <h2>Tu es tombé au niveau ${S.level}...</h2>
+        <button class="btn" onclick="startGame()">🔄 Réessayer</button>
+      </div>`;
+    return;
+  }
+}
+
+S.mode = 'start';
+render();
+</script>
+</body>
+</html>
