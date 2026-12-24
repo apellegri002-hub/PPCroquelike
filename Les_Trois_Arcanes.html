@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Les Trois Arcanes</title>
+<meta name="claude:search" content="Un jeu de cartes roguelike à construction de deck, basé sur pierre-papier-ciseaux. On enchaîne six combats et on choisit une nouvelle carte après chaque victoire.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#e8ecf4;--fg:#1d2140;--box:#fff;--r:#b4532a;--p:#2563a8;--s:#a3246b;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#15172b;--fg:#eceefa;--box:#232645;--r:#f09066;--p:#7ab4f5;--s:#f47fbd;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#15172b;--fg:#eceefa;--box:#232645;--r:#f09066;--p:#7ab4f5;--s:#f47fbd;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.4 Georgia,serif}
+main{max-width:760px;margin:auto;padding:16px;text-align:center}
+h1{font-size:1.5rem;margin:0 0 12px}
+.box{background:var(--box);border-radius:12px;padding:12px;margin:10px 0}
+.big{font-size:2.4rem}
+.cards{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+button{font:inherit;color:inherit;background:var(--box);border:2px solid currentColor;border-radius:10px;padding:8px 12px;cursor:pointer}
+.card{width:140px;min-height:200px;border:6px solid currentColor;box-shadow:inset 0 0 0 2px #d9b45b;font-family:Georgia,serif}
+.card .art{display:block;font-size:2.6rem;margin:6px 0;border:1px solid #d9b45b;background:radial-gradient(currentColor -60%,transparent 75%)}
+.card span{display:block;color:var(--fg);font-size:.85rem}
+.card:disabled{opacity:.4;cursor:default}
+.r{color:var(--r)}.p{color:var(--p)}.s{color:var(--s)}
+small{display:block}
+.row{display:flex;justify-content:center;gap:24px;margin:6px 0}
+.node{width:96px;font-size:1.4rem}.node small{font-size:.75rem}
+.node:disabled{opacity:.4;cursor:default}.node.here{opacity:1;border-color:#d9b45b;border-width:4px}
+.hero{position:relative}
+.bar{position:relative;height:20px;border-radius:10px;background:#0005;overflow:hidden;margin:6px 0}
+.bar i{position:absolute;inset:0 auto 0 0;width:var(--to)}
+.bar .ghost{background:#f4c542;animation:drain .9s .25s both}
+.bar .hp{background:#c93545}
+.bar .sh{background:#4aa8e8cc;border-right:3px solid #fff}
+.bar b{position:relative;display:block;font:bold 13px/20px system-ui;color:#fff;text-shadow:0 1px 2px #000}
+@keyframes drain{from{width:var(--from)}}
+.hit{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-10px);filter:brightness(1.6)}50%{transform:translateX(8px)}75%{transform:translateX(-4px)}}
+.float{position:absolute;right:16px;top:8px;font:bold 1.8rem system-ui;color:#e8394b;animation:up 1.1s forwards;pointer-events:none}
+.float.blue{color:#4aa8e8;left:16px;right:auto}
+@keyframes up{to{transform:translateY(-32px);opacity:0}}
+.cards .card:not(:disabled):hover{transform:translateY(-6px)}
+.card{transition:transform .15s}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main><h1>Les Trois Arcanes</h1><div id="g" aria-live="polite"></div></main>
+<script>
+const T={r:['⛰️','Pierre'],p:['📜','Papier'],s:['🗡️','Ciseaux']},BEATS={r:'s',p:'r',s:'p'};
+// nom, type, coût, dégâts, bouclier, pioche, bonus de combo
+const C=([n,t,c,d,b=0,w=0,k=0])=>({n,t,c,d,b,w,k});
+const BASE={r:['Garde de granit','r',1,3,6],p:['Page runique','p',1,3,0,2],s:['Lame jumelle','s',1,7,0,0,7]};
+const LOOT=[['Éclat de rune','r',0,2,4],['Titan de basalte','r',2,8,14],['Colère des cimes','r',2,14,6],['Familier de vélin','p',0,2,0,1],['Oracle d’encre','p',2,7,0,3],['Grimoire ancien','p',1,5,3,2],['Assassin sylvestre','s',1,6,0,0,12],['Crocs du wyrm','s',2,14,0,0,10],['Dague spectrale','s',0,3,0,0,4]];
+const FOES=[['Maraudeur gobelin','👺',30,6],['Sentinelle runique','🛡️',40,8],['Liche archiviste','💀',45,9],['Hydre des marais','🐍',55,10],['Reine des ronces','🧙',62,12],['Vorthax, le Dévoreur','🐉',90,14]];
+let S;
+const HP=1.4,ATK=1.4,HEAL=5;
+const rnd=n=>Math.random()*n|0;
+const mix=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const sign=()=>S.foe&&Math.random()<.4?S.foe.fav:'rps'[rnd(3)];
+const ICON={c:['⚔️','Combat'],e:['❔','Événement'],b:['💰','Boutique'],f:['⛲','Fontaine'],x:['🐉','Boss']};
+const LAST=8;
+function start(){
+  const map=[...Array(LAST+1)].map((_,y)=>y==0?['c','c']:y==LAST?['x']:y==LAST-1?['f','b','f']:mix(['c','c','c','e','b','f']).slice(0,3));
+  S={hp:50,gold:20,row:-1,col:1,map,fx:{},deck:[...'rrrrpppsss'].map(k=>C(BASE[k])),mode:'map'};render()}
+const reach=i=>{const y=S.row+1,n=S.map[y].length;return S.row<0||n==1||S.map[S.row].length==1||Math.abs(i-S.col)<=1};
+function go(i){
+  if(S.mode!='map'||!reach(i))return;
+  S.row++;S.col=i;const t=S.map[S.row][i];
+  if(t=='c'||t=='x')return fight(t=='x'?5:Math.min(4,Math.floor(S.row*5/(LAST-1))));
+  if(t=='f'){const g=Math.min(50-S.hp,18);S.hp+=g;S.note='La fontaine vous rend '+g+' vie.';S.mode='map'}
+  if(t=='b'){S.loot=mix([...LOOT]).slice(0,3).map(C);S.mode='shop'}
+  if(t=='e'){S.ev=rnd(EVENTS.length);S.mode='event'}
+  render()}
+const EVENTS=[
+ ['Un autel oublié réclame du sang.',[['Offrir 8 vie contre une carte',()=>{S.hp-=8;gift()}],['Partir',()=>{}]]],
+ ['Un coffre luit au fond d’une crypte.',[['L’ouvrir : 40 or, ou un piège (−10 vie)',()=>{if(rnd(2))S.gold+=40,S.note='40 or !';else S.hp-=10,S.note='Piège !'}],['Partir',()=>{}]]],
+ ['Un ermite propose de purifier votre deck.',[['Retirer une Page runique',()=>remove('Page runique')],['Retirer une Garde de granit',()=>remove('Garde de granit')],['Partir',()=>{}]]]];
+function gift(){const c=C(LOOT[rnd(LOOT.length)]);S.deck.push(c);S.note='Vous obtenez : '+c.n+'.'}
+function remove(n){const i=S.deck.findIndex(c=>c.n==n);if(i>=0&&S.deck.length>5){S.deck.splice(i,1);S.note=n+' retirée.'}}
+function choose(i){S.note='';EVENTS[S.ev][1][i][1]();S.mode=S.hp>0?'map':'lose';render()}
+function buy(i){if(S.gold<35||!S.loot[i])return;S.gold-=35;S.deck.push(S.loot.splice(i,1)[0]);render()}
+function leave(){S.mode='map';S.note='';render()}
+function fight(k){const f=FOES[k],hp=Math.round(f[2]*HP);Object.assign(S,{note:'',foe:{n:f[0],i:f[1],hp,max:hp,atk:Math.round(f[3]*ATK),fav:'rps'[rnd(3)]},draw:mix([...S.deck]),disc:[],hand:[],seen:false,count:0,msg:'Un ennemi approche !',mode:'fight'});S.sign=sign();turn()}
+function pick(n){while(n--){if(!S.draw.length){S.draw=mix(S.disc);S.disc=[]}if(S.draw.length)S.hand.push(S.draw.pop())}}
+function turn(){S.disc.push(...S.hand);S.hand=[];S.energy=3;S.shield=0;S.last=null;pick(5);render()}
+function play(i){
+  const c=S.hand[i];if(S.mode!='fight'||c.c>S.energy)return;
+  S.energy-=c.c;S.hand.splice(i,1);S.disc.push(c);
+  const win=BEATS[c.t]==S.sign,lose=BEATS[S.sign]==c.t,combo=!lose&&c.t=='s'&&S.last=='s';
+  let d=c.d+(combo?c.k:0);d=Math.round(d*(win?1.5:lose?.5:1));
+  S.fx={foe:{dmg:d},me:{dmg:lose?3:0,sh:lose?0:c.b}};
+  S.foe.hp-=d;
+  if(lose)S.hp-=3;
+  if(!lose){S.shield+=c.b;pick(c.w)}
+  S.msg=(win?'Avantage ! ':lose?'Contré ! Pas d’effet bonus. ':'Égalité. ')+(combo?'Combo ! ':'')+d+' dégâts.';
+  if(lose)S.msg+=' Riposte : −3 vie.';
+  if(S.hp<=0)return finish(false);
+  S.last=c.t;
+  S.seen=true;
+  if(++S.count%2==0){S.sign=sign();S.seen=false}
+  if(S.foe.hp<=0)return finish(true);
+  render();
+}
+function end(){
+  if(S.mode!='fight')return;
+  const hit=Math.max(0,S.foe.atk+rnd(4)-S.shield);S.hp-=hit;S.fx={me:{dmg:hit}};
+  S.msg=S.foe.n+' attaque : vous perdez '+hit+' vie.';
+  if(S.hp<=0)return finish(false);
+  turn();
+}
+function finish(won){S.mode='anim';render();setTimeout(()=>{S.fx={};if(won)victory();else{S.mode='lose';render()}},1100)}
+function victory(){
+  if(S.row==LAST){S.mode='win';return render()}
+  S.gold+=20+rnd(11);S.hp=Math.min(50,S.hp+HEAL);S.loot=mix([...LOOT]).slice(0,3).map(C);S.mode='loot';render();
+}
+function take(i){if(i>=0)S.deck.push(S.loot[i]);S.mode='map';S.note='';render()}
+const text=c=>[c.d+' dégâts',c.b&&'+'+c.b+' bouclier',c.w&&'pioche '+c.w,c.k&&'combo +'+c.k].filter(Boolean).join(', ');
+const card=(c,f,off)=>`<button class="card ${c.t}" onclick="${f}" ${off?'disabled':''}><b>${c.n}</b><i class="art">${T[c.t][0]}</i>${T[c.t][1]}, ${c.c} 🔮<span>${text(c)}</span></button>`;
+const sg=t=>`<b class="${t}">${T[t][0]} ${T[t][1]}</b>`;
+const pc=(v,m)=>Math.max(0,Math.min(100,v/m*100))+'%';
+function bar(who,v,max,sh){const x=S.fx[who]||{},old=v+(x.dmg||0);
+  return `<div class="bar" role="img" aria-label="${v} vie sur ${max}, bouclier ${sh}"><i class="ghost" style="--from:${pc(old,max)};--to:${pc(v,max)}"></i><i class="hp" style="--to:${pc(v,max)}"></i>${sh?`<i class="sh" style="--to:${pc(sh,max)}"></i>`:''}<b>${Math.max(0,v)} / ${max}${sh?' 🛡️ '+sh:''}</b></div>`}
+function floats(who){const x=S.fx[who]||{};return (x.dmg?`<span class="float">−${x.dmg}</span>`:'')+(x.sh?`<span class="float blue">🛡️ ${x.sh}</span>`:'')}
+const shook=who=>S.fx[who]&&S.fx[who].dmg?'hit':'';
+function render(){
+  const g=document.getElementById('g'),F=S.foe;
+  const status=`<p>❤️ ${S.hp}/50 vie, 💰 ${S.gold} or, ${S.deck.length} cartes</p>`;
+  if(S.mode=='map'){g.innerHTML=status+`<p role="status">${S.note||'Choisissez votre chemin (de bas en haut).'}</p>`+S.map.map((row,y)=>`<div class="row">${row.map((t,i)=>`<button class="node ${y==S.row&&i==S.col?'here':''}" onclick="go(${i})" ${y==S.row+1&&reach(i)?'':'disabled'}>${ICON[t][0]}<small>${ICON[t][1]}</small></button>`).join('')}</div>`).reverse().join('');return}
+  if(S.mode=='shop'){g.innerHTML=status+`<p>Boutique : 35 or la carte.</p><div class="cards">${S.loot.map((c,i)=>card(c,`buy(${i})`,S.gold<35)).join('')}</div><p><button onclick="leave()">Quitter</button></p>`;return}
+  if(S.mode=='event'){const e=EVENTS[S.ev];g.innerHTML=status+`<div class="box"><p>${e[0]}</p>${e[1].map((o,i)=>`<p><button onclick="choose(${i})">${o[0]}</button></p>`).join('')}</div>`;return}
+  if(S.mode=='win'||S.mode=='lose')g.innerHTML=`<div class="box"><div class="big">${S.mode=='win'?'🏆':'💀'}</div><p>${S.mode=='win'?'Victoire ! Les royaumes sont libérés.':'Vous êtes tombé à l’étage '+(S.row+1)+'.'}</p><button onclick="start()">Nouvelle quête</button></div>`;
+  else if(S.mode=='loot')g.innerHTML=`<p>Victoire ! Vous récupérez ${HEAL} vie. Ajoutez une carte à votre deck (${S.deck.length} cartes).</p><div class="cards">${S.loot.map((c,i)=>card(c,`take(${i})`)).join('')}</div><p><button onclick="take(-1)">Passer</button></p>`;
+  else g.innerHTML=`<div class="box hero ${shook('foe')}">${floats('foe')}Étape ${S.row+1}/${LAST+1}, 💰 ${S.gold}<div class="big">${F.i}</div><b>${F.n}</b> : attaque ${F.atk} à ${F.atk+3}${bar('foe',F.hp,F.max,0)}<p>Posture : ${S.seen?sg(S.sign):'❓ cachée'}<small>Penchant de cet ennemi : ${sg(F.fav)}. La posture se découvre à la première carte et change toutes les deux cartes.</small></p></div><p role="status">${S.msg}</p><div class="box hero ${shook('me')}">${floats('me')}<b>Vous</b>, 🔮 ${S.energy}/3${bar('me',S.hp,50,S.shield)}</div><div class="cards">${S.hand.map((c,i)=>card(c,`play(${i})`,c.c>S.energy)).join('')}</div><p><button onclick="end()">Finir le tour</button></p><small>Pierre bat Ciseaux, Ciseaux bat Papier, Papier bat Pierre. Avantage : dégâts ×1,5. Contré : dégâts ÷2, riposte de 3, sans bouclier, pioche ni combo.</small>`;
+  S.fx={};
+}
+start();
+</script>
+</body>
+</html>
