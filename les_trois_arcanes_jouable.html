@@ -1,0 +1,765 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les Trois Arcanes — Version Jouable</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Georgia, serif; background: #1a1a2e; color: #eee; min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 20px; }
+  #game { max-width: 700px; width: 100%; }
+  h1 { text-align: center; color: #d9b45b; margin-bottom: 20px; font-size: 1.8rem; }
+  .box { background: #16213e; border: 2px solid #d9b45b; border-radius: 12px; padding: 15px; margin: 10px 0; }
+  .btn { background: #d9b45b; color: #1a1a2e; border: none; padding: 12px 24px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 1rem; margin: 5px; transition: background 0.2s; }
+  .btn:hover { background: #f4c542; }
+  .btn:disabled { background: #444; color: #666; cursor: not-allowed; }
+  .btn-danger { background: #c93545; color: white; }
+  .btn-danger:hover { background: #e8394b; }
+  .btn-blue { background: #2563a8; color: white; }
+  .btn-blue:hover { background: #3b82f6; }
+  .center { text-align: center; }
+  .row { display: flex; justify-content: space-between; align-items: center; margin: 10px 0; }
+  .stat { font-size: 1.1rem; }
+  .bar { height: 24px; background: #0005; border-radius: 12px; overflow: hidden; position: relative; margin: 5px 0; }
+  .bar .fill { height: 100%; transition: width 0.3s; }
+  .bar .hp { background: #c93545; }
+  .bar .sh { background: #4aa8e8; }
+  .bar span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; font-weight: bold; color: white; text-shadow: 0 1px 2px #000; }
+  .cards { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 15px 0; }
+  .card { width: 110px; min-height: 150px; border: 3px solid; border-radius: 10px; padding: 8px; background: #16213e; cursor: pointer; transition: transform 0.2s, opacity 0.2s; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .card:hover:not(.disabled) { transform: translateY(-5px); }
+  .card.disabled { opacity: 0.4; cursor: not-allowed; }
+  .card.r { border-color: #b4532a; }
+  .card.p { border-color: #2563a8; }
+  .card.s { border-color: #a3246b; }
+  .card .c-icon { font-size: 2rem; margin: 5px 0; }
+  .card .c-name { font-size: 0.8rem; font-weight: bold; margin: 3px 0; }
+  .card .c-cost { position: absolute; top: 3px; right: 5px; background: #d9b45b; color: #1a1a2e; width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: bold; }
+  .card .c-stats { font-size: 0.7rem; color: #aaa; margin-top: auto; }
+  .card .c-adv { font-size: 0.65rem; padding: 2px 6px; border-radius: 4px; margin-top: 5px; font-weight: bold; }
+  .adv-win { background: #4a9e4a; color: white; }
+  .adv-lose { background: #c93545; color: white; }
+  .adv-net { background: #555; color: white; }
+  .monster-display { text-align: center; padding: 15px; }
+  .monster-icon { font-size: 4rem; }
+  .monster-name { font-size: 1.3rem; font-weight: bold; margin: 5px 0; color: #f09066; }
+  .monster-stats { font-size: 1rem; color: #ccc; }
+  .posture { display: inline-block; padding: 5px 15px; border-radius: 20px; font-weight: bold; margin: 10px 0; }
+  .posture.r { background: #b4532a; } .posture.p { background: #2563a8; } .posture.s { background: #a3246b; }
+  .posture.hidden { background: #555; }
+  .effect-reveal { background: #0f3460; border: 2px solid #d9b45b; border-radius: 8px; padding: 10px; margin: 10px 0; font-size: 0.9rem; }
+  .effect-reveal b { color: #f09066; }
+  .log { max-height: 100px; overflow-y: auto; background: #0f3460; border-radius: 8px; padding: 10px; margin: 10px 0; font-size: 0.85rem; text-align: left; }
+  .log p { margin: 3px 0; }
+  .log .win { color: #4ade80; } .log .lose { color: #f87171; } .log .net { color: #999; }
+  .energy { display: inline-flex; gap: 5px; }
+  .energy-orb { width: 20px; height: 20px; border-radius: 50%; background: #4aa8e8; border: 2px solid white; }
+  .energy-orb.empty { background: #333; border-color: #555; }
+  .level-track { display: flex; justify-content: center; gap: 8px; margin: 15px 0; }
+  .level-dot { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: bold; border: 2px solid #555; background: #16213e; color: #666; }
+  .level-dot.active { border-color: #d9b45b; background: #d9b45b; color: #1a1a2e; }
+  .level-dot.done { border-color: #4a9e4a; background: #4a9e4a; color: white; }
+  .msg { text-align: center; font-size: 1.1rem; font-weight: bold; padding: 10px; margin: 10px 0; border-radius: 8px; }
+  .msg.win { background: #4a9e4a33; color: #4ade80; }
+  .msg.lose { background: #c9354533; color: #f87171; }
+  .msg.info { background: #2563a833; color: #7ab4f5; }
+  .hidden { display: none; }
+  .big-icon { font-size: 5rem; text-align: center; margin: 20px; }
+</style>
+</head>
+<body>
+<div id="game"></div>
+
+<script>
+// ============ DONNÉES ============
+const TYPES = { r: {icon:'⛰️', name:'Pierre', color:'#b4532a'}, p: {icon:'📜', name:'Papier', color:'#2563a8'}, s: {icon:'🗡️', name:'Ciseaux', color:'#a3246b'} };
+const BEATS = { r:'s', p:'r', s:'p' };
+
+const BASE_CARDS = [
+  {n:'Garde de granit', t:'r', c:1, d:3, b:6},
+  {n:'Garde de granit', t:'r', c:1, d:3, b:6},
+  {n:'Garde de granit', t:'r', c:1, d:3, b:6},
+  {n:'Garde de granit', t:'r', c:1, d:3, b:6},
+  {n:'Page runique', t:'p', c:1, d:3, w:2},
+  {n:'Page runique', t:'p', c:1, d:3, w:2},
+  {n:'Page runique', t:'p', c:1, d:3, w:2},
+  {n:'Lame jumelle', t:'s', c:1, d:7, k:7},
+  {n:'Lame jumelle', t:'s', c:1, d:7, k:7},
+  {n:'Lame jumelle', t:'s', c:1, d:7, k:7},
+];
+
+const LOOT = [
+  {n:'Éclat de rune', t:'r', c:0, d:2, b:4},
+  {n:'Titan de basalte', t:'r', c:2, d:8, b:14},
+  {n:'Colère des cimes', t:'r', c:2, d:14, b:6},
+  {n:'Familier de vélin', t:'p', c:0, d:2, w:1},
+  {n:'Oracle d\'encre', t:'p', c:2, d:7, w:3},
+  {n:'Grimoire ancien', t:'p', c:1, d:5, b:3, w:2},
+  {n:'Assassin sylvestre', t:'s', c:1, d:6, k:12},
+  {n:'Crocs du wyrm', t:'s', c:2, d:14, k:10},
+  {n:'Dague spectrale', t:'s', c:0, d:3, k:4},
+  {n:'Mur de granit', t:'r', c:2, d:0, b:20},
+  {n:'Lance runique', t:'p', c:1, d:6, w:1},
+  {n:'Sortilège arcanique', t:'p', c:2, d:12},
+];
+
+const MONSTERS = {
+  1: [
+    {name:'Maraudeur Gobelin', icon:'👺', hp:30, atk:6, effects:[
+      {t:'passive', d:'🎲 Au départ : 50% +2 PV max'},
+      {t:'attack', d:'🛡️ Gagne 3 bouclier à chaque attaque'},
+      {t:'death', d:'💢 En mourant : inflige 3 dégâts'},
+      {t:'first', d:'⚡ Première attaque : +3 dégâts'},
+      {t:'counter', d:'😈 Si tu es contré : il vole 5 or'}
+    ]},
+    {name:'Sentinelle Runique', icon:'🛡️', hp:35, atk:7, effects:[
+      {t:'start', d:'🛡️ Commence avec 5 bouclier'},
+      {t:'turn', d:'🔄 Récupère 2 PV à chaque tour'},
+      {t:'double', d:'⚔️ Attaque deux fois à tour de rôle'},
+      {t:'shieldbreak', d:'🛡️ Ignore tes boucliers'},
+      {t:'heal', d:'✨ Si tu as avantage : elle te soigne de 3 PV'}
+    ]},
+    {name:'Liche Archiviste', icon:'💀', hp:30, atk:7, effects:[
+      {t:'steal', d:'📖 Vole une carte de ta main au début'},
+      {t:'revive', d:'👻 Ressuscite avec 10 PV une fois'},
+      {t:'nopick', d:'🔮 Tu ne pioches pas au prochain tour'},
+      {t:'drain', d:'💀 Draine 5 PV à chaque attaque'},
+      {t:'copy', d:'📚 Copie ta dernière carte jouée'}
+    ]}
+  ],
+  2: [
+    {name:'Hydre des Marais', icon:'🐍', hp:45, atk:9, effects:[
+      {t:'regen', d:'🐍 Récupère 3 PV à chaque tour'},
+      {t:'multi', d:'✂️ Attaque 2× pour 4 dégâts chacune'},
+      {t:'poison', d:'🧪 Tu es empoisonné (−2 PV/tour × 3 tours)'},
+      {t:'rage', d:'💪 +3 dégâts si sous 50% PV'},
+      {t:'pierce', d:'🌊 Ignore tes boucliers'}
+    ]},
+    {name:'Reine des Ronces', icon:'🧙', hp:50, atk:9, effects:[
+      {t:'thorns', d:'🌹 Inflige 2 dégâts quand tu pioches'},
+      {t:'crown', d:'👑 Se soulève de 2 PV max à chaque tour'},
+      {t:'healall', d:'🌿 Soigne tous les monstres de 5 PV'},
+      {t:'counterattack', d:'🗡️ Contre-attaque 5 dégâts si tu es contré'},
+      {t:'lifesteal', d:'💐 Récupère 10 PV si elle te tue'}
+    ]},
+    {name:'Liche Archiviste', icon:'💀', hp:40, atk:8, effects:[
+      {t:'steal', d:'📖 Vole une carte de ta main'},
+      {t:'revive', d:'👻 Ressuscite avec 10 PV une fois'},
+      {t:'nopick', d:'🔮 Tu ne pioches pas au prochain tour'},
+      {t:'drain', d:'💀 Draine 5 PV à chaque attaque'},
+      {t:'copy', d:'📚 Copie ta dernière carte jouée'}
+    ]},
+    {name:'Maraudeur Gobelin', icon:'👺', hp:35, atk:8, effects:[
+      {t:'buff', d:'🎲 Au départ : 50% +3 PV max'},
+      {t:'shield', d:'🛡️ Gagne 5 bouclier à chaque attaque'},
+      {t:'death', d:'💢 Inflige 5 dégâts en mourant'},
+      {t:'first', d:'⚡ +5 dégâts à sa première attaque'},
+      {t:'steal', d:'😈 Prend 10 or si tu es contré'}
+    ]}
+  ],
+  3: [
+    {name:'Golem de Cristal', icon:'💎', hp:55, atk:10, effects:[
+      {t:'armor', d:'💎 Réduit les dégâts reçus de 3 (min 1)'},
+      {t:'reflect', d:'🔷 Renvoie 2 dégâts quand tu l\'attaques'},
+      {t:'build', d:'🏗️ Gagne 5 bouclier à chaque tour'},
+      {t:'charge', d:'⚡ +5 dégâts s\'il n\'a pas attaqué le tour préc.'},
+      {t:'explode', d:'💥 Explose pour 8 dégâts en mourant'}
+    ]},
+    {name:'Spectre des Brumes', icon:'👻', hp:50, atk:11, effects:[
+      {t:'phase', d:'👻 Ignore tes 3 premiers boucliers'},
+      {t:'fog', d:'🌫️ Tu ne vois pas sa posture'},
+      {t:'teleport', d:'💨 Change de posture à chaque tour'},
+      {t:'fear', d:'😱 Tu perds 1 énergie au prochain tour'},
+      {t:'possess', d:'👁️ Copie ta posture au tour suivant'}
+    ]},
+    {name:'Drake des Cendres', icon:'🔥', hp:60, atk:11, effects:[
+      {t:'fire', d:'🔥 Inflige 4 dégâts à chaque attaque'},
+      {t:'fly', d:'🦅 Ignore ton bouclier pendant 2 tours'},
+      {t:'enrage', d:'🔥 +2 dégâts par tour passé'},
+      {t:'feathers', d:'🪶 Inflige 2 dégâts quand tu pioches'},
+      {t:'deathfire', d:'💀 Explose pour 6 dégâts en mourant'}
+    ]},
+    {name:'Nécromancien', icon:'🧟', hp:55, atk:9, effects:[
+      {t:'raise', d:'🧟 Ressuscite un monstre mort (20 PV)'},
+      {t:'soul', d:'💀 Vole 5 PV à chaque attaque'},
+      {t:'curse', d:'📿 Tu ne peux pas te soigner (3 tours)'},
+      {t:'tomb', d:'⚰️ Gagne 10 PV s\'il te tue'},
+      {t:'essence', d:'👻 Copie les PV d\'un monstre mort'}
+    ]},
+    {name:'Champion des Abysses', icon:'⚔️', hp:60, atk:11, effects:[
+      {t:'chaos', d:'⚔️ Alterne +3 et −3 dégâts à chaque attaque'},
+      {t:'parry', d:'🛡️ 50% de chance d\'annuler une attaque'},
+      {t:'fast', d:'⚡ Attaque deux fois pour 6 dégâts'},
+      {t:'berserk', d:'🔥 Double ses dégâts sous 20 PV'},
+      {t:'replicate', d:'💢 Contre-attaque le double des dégâts'}
+    ]}
+  ],
+  4: [
+    {name:'Champion des Abysses', icon:'⚔️', hp:70, atk:13, effects:[
+      {t:'chaos', d:'⚔️ Alterne +3 et −3 dégâts'},
+      {t:'parry', d:'🛡️ 50% d\'annuler une attaque'},
+      {t:'fast', d:'⚡ Attaque deux fois pour 6 dégâts'},
+      {t:'berserk', d:'🔥 Double ses dégâts sous 20 PV'},
+      {t:'replicate', d:'💢 Contre-attaque le double'},
+      {t:'champion', d:'👑 +5 PV/tour tant qu\'un ally vit'},
+      {t:'duality', d:'🗡️ Change de posture à chaque attaque'},
+      {t:'execute', d:'💀 +10 dégâts si tu es sous 15 PV'},
+      {t:'legendary', d:'🛡️ Immunisé contre les statuts'},
+      {t:'laststand', d:'🏆 À 1 PV : +10 bouclier et +5 dégâts'}
+    ]},
+    {name:'Terreur des Brumes', icon:'🌫️', hp:65, atk:12, effects:[
+      {t:'totalfog', d:'🌫️ Tu ne vois jamais sa posture'},
+      {t:'mass steal', d:'👻 Vole 3 cartes de ta main'},
+      {t:'dread', d:'😱 Tu perds 1 énergie à chaque tour'},
+      {t:'masstele', d:'💨 Change ta posture à chaque tour'},
+      {t:'souldrain', d:'🩸 Vole 5 PV à chaque attaque'},
+      {t:'eye', d:'👁️ Copie ta meilleure carte jouée'},
+      {t:'tide', d:'🌊 Ignore tous tes boucliers 2 tours'},
+      {t:'appear', d:'💀 Ressuscite une fois avec 30 PV'},
+      {t:'prescience', d:'🕯️ Voit ta prochaine carte'},
+      {t:'speed', d:'⚡ Attaque en dernier, ignore les contres'}
+    ]},
+    {name:'Colosse de Lava', icon:'🌋', hp:75, atk:14, effects:[
+      {t:'lava', d:'🌋 Inflige 3 dégâts à chaque tour'},
+      {t:'rock', d:'🪨 Réduit les dégâts reçus de 4'},
+      {t:'erupt', d:'💥 10 dégâts tous les 3 tours'},
+      {t:'magma', d:'🔥 Récupère 5 PV à chaque tour'},
+      {t:'immobile', d:'🗿 Ne change jamais de posture'},
+      {t:'crystal', d:'💎 Renvoie 3 dégâts quand attaqué'},
+      {t:'trail', d:'🌋 Laisse une traînée (2 dégâts/pioche)'},
+      {t:'pressure', d:'⚡ +5 dégâts si attaqué 2 tours de suite'},
+      {t:'mountain', d:'🏔️ Immunisé contre le déplacement'},
+      {t:'lasterupt', d:'💀 Explose pour 15 dégâts en mourant'}
+    ]},
+    {name:'Ombre Primordiale', icon:'🌑', hp:68, atk:13, effects:[
+      {t:'darkness', d:'🌑 Cache ta posture 2 tours'},
+      {t:'control', d:'👻 Contrôle une de tes cartes'},
+      {t:'maxdrain', d:'💀 Vole 8 PV au tour le plus fort'},
+      {t:'fog', d:'🌫️ Ignore tous tes boucliers'},
+      {t:'teleport', d:'⚡ Change de posture à chaque attaque'},
+      {t:'primordialfear', d:'😱 Tu perds 2 énergie/tour'},
+      {t:'massdrain', d:'🩸 Vole 5 PV à chaque attaque'},
+      {t:'allsee', d:'👁️ Voit ta prochaine carte'},
+      {t:'overspeed', d:'💨 Attaque en premier toujours'},
+      {t:'eclipse', d:'🌑 Aucun soin possible 3 tours'}
+    ]}
+  ],
+  5: [
+    {name:'Vorthax le Dévoreur', icon:'🐉', hp:100, atk:16, boss:true, effects:[
+      {t:'devour', d:'🐉 Mange une carte de ta main à chaque tour'},
+      {t:'breath', d:'🔥 8 dégâts tous les 3 tours'},
+      {t:'regen', d:'💚 Récupère 10 PV/tour avec boucliers'},
+      {t:'fury', d:'⚡ Double ses attaques sous 30 PV'},
+      {t:'gold', d:'👑 Vole 10 or à chaque tour'},
+      {t:'scales', d:'🛡️ Réduit tous les dégâts de 5'},
+      {t:'fly', d:'💨 Ignore tes boucliers 2 tours/4 tours'},
+      {t:'eternal', d:'😈 Vous ne pouvez pas vous soigner'},
+      {t:'furydeath', d:'💥 Explose pour 20 dégâts en mourant'},
+      {t:'learn', d:'🐲 Copie ta meilleure carte jouée'}
+    ]},
+    {name:'Malachite le Corrompu', icon:'💚', hp:90, atk:14, boss:true, effects:[
+      {t:'corrupt', d:'💚 Transforme une carte en carte maudite'},
+      {t:'pump', d:'🩸 Vole 5 PV à chaque attaque'},
+      {t:'spread', d:'🌿 Infecte avec son effet'},
+      {t:'potion', d:'🧪 Empoisonné (−3 PV/tour × 4 tours)'},
+      {t:'king', d:'👑 Se soulève de 3 PV max/tour'},
+      {t:'regrow', d:'🌱 Récupère 8 PV à chaque tour'},
+      {t:'swarm', d:'🦟 Invoque 2 insectes (10 PV)'},
+      {t:'plague', d:'💀 Tu ne pioches pas 1 carte/tour'},
+      {t:'spores', d:'🍄 2 dégâts à chaque pioche'},
+      {t:'storm', d:'🌪️ 5 dégâts tous les 3 tours'}
+    ]},
+    {name:'Nyx la Faucheuse', icon:'💀', hp:95, atk:15, boss:true, effects:[
+      {t:'reap', d:'⚰️ Exécute instantanément si tu es sous 10 PV'},
+      {t:'minjdrain', d:'🩸 Vole 10 PV au joueur le plus faible'},
+      {t:'hourglass', d:'⏳ Retarde ton prochain tour'},
+      {t:'specter', d:'👻 Ignore tous tes boucliers'},
+      {t:'dance', d:'💀 Attaque deux fois pour 7 dégâts'},
+      {t:'candle', d:'🕯️ +15 PV si elle te tue'},
+      {t:'deathfear', d:'😱 Tu perds 2 énergie au prochain tour'},
+      {t:'shadowspeed', d:'⚡ Attaque en premier, change de posture'},
+      {t:'last harvest', d:'💀 15 dégâts en mourant'},
+      {t:'eclipse', d:'🌑 Cache ta posture 2 tours'}
+    ]}
+  ]
+};
+
+// ============ ÉTAT DU JEU ============
+let S = {};
+
+function startGame() {
+  S = {
+    hp: 50, maxHp: 50, gold: 20,
+    deck: JSON.parse(JSON.stringify(BASE_CARDS)),
+    level: 1,
+    mode: 'map',
+    log: []
+  };
+  render();
+}
+
+function addLog(msg, type='net') {
+  S.log.push({msg, type});
+  if (S.log.length > 20) S.log.shift();
+}
+
+function shuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function randomOf(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function rand(n) { return Math.floor(Math.random() * n); }
+
+// ============ COMBAT ============
+function startFight() {
+  const levelMonsters = MONSTERS[S.level];
+  const monsterTemplate = randomOf(levelMonsters);
+  const effect = randomOf(monsterTemplate.effects);
+  const monsterHp = monsterTemplate.hp + (S.level >= 4 ? rand(11) : 0);
+
+  S.foe = {
+    name: monsterTemplate.name,
+    icon: monsterTemplate.icon,
+    hp: monsterHp,
+    maxHp: monsterHp,
+    atk: monsterTemplate.atk + rand(3),
+    effect: effect,
+    boss: monsterTemplate.boss || false,
+    shield: 0,
+    fav: randomOf(['r','p','s'])
+  };
+  S.sign = randomOf(['r','p','s']);
+  S.draw = shuffle([...S.deck]);
+  S.disc = [];
+  S.hand = [];
+  S.energy = 3;
+  S.shield = 0;
+  S.last = null;
+  S.count = 0;
+  S.seen = false;
+  S.comboCount = 0;
+  S.mode = 'fight';
+  S.log = [];
+  S.turn = 1;
+
+  addLog(`👹 ${S.foe.name} apparaît !`, 'net');
+  addLog(`🎴 Effet caché révélé : ${S.foe.effect.d}`, 'net');
+
+  // Appliquer les effets de début de combat
+  applyStartEffects();
+
+  drawCards(5);
+  render();
+}
+
+function applyStartEffects() {
+  const e = S.foe.effect;
+  if (e.t === 'start') { S.foe.shield += 5; addLog('🛡️ Le monstre gagne 5 bouclier !', 'net'); }
+  if (e.t === 'buff') { if (rand(2)) { S.foe.maxHp += 3; S.foe.hp += 3; addLog('🎲 Le monstre gagne 3 PV max !', 'net'); } }
+  if (e.t === 'steal' && S.hand.length > 0) { /* sera géré après pioche */ }
+  if (e.t === 'totalfog' || e.t === 'fog') { S.fogActive = true; addLog('🌫️ Ta posture est cachée !', 'lose'); }
+}
+
+function drawCards(n) {
+  for (let i = 0; i < n; i++) {
+    if (S.draw.length === 0) {
+      S.draw = shuffle([...S.disc]);
+      S.disc = [];
+    }
+    if (S.draw.length > 0) S.hand.push(S.draw.pop());
+  }
+}
+
+function getAdvantage(cardType) {
+  if (cardType === S.sign) return 'win';
+  if (BEATS[S.sign] === cardType) return 'lose';
+  return 'net';
+}
+
+function playCard(idx) {
+  const card = S.hand[idx];
+  if (S.mode !== 'fight' || card.c > S.energy) return;
+
+  const adv = getAdvantage(card.t);
+  const combo = adv !== 'lose' && card.t === 's' && S.last === 's';
+
+  S.energy -= card.c;
+  S.hand.splice(idx, 1);
+  S.disc.push(card);
+
+  let dmg = card.d + (combo ? (card.k || 0) : 0);
+
+  if (adv === 'win') dmg += 2;
+  if (adv === 'lose') dmg -= 2;
+  dmg = Math.max(0, dmg);
+
+  // Appliquer la réduction d'armure du monstre
+  const e = S.foe.effect;
+  if (e.t === 'armor') dmg = Math.max(1, dmg - 3);
+  if (e.t === 'rock') dmg = Math.max(1, dmg - 4);
+  if (e.t === 'scales') dmg = Math.max(1, dmg - 5);
+
+  S.foe.hp -= dmg;
+
+  let msg = '';
+  if (adv === 'win') msg += `✅ Avantage ! +2 dégâts. `;
+  if (adv === 'lose') msg += `❌ Contré ! −2 dégâts. `;
+  if (adv === 'net') msg += `➖ Neutre. `;
+  if (combo) msg += `⚡ Combo ! `;
+  msg += `${dmg} dégâts.`;
+
+  if (adv === 'lose') {
+    S.hp -= 2;
+    msg += ` Tu subis 2 dégâts.`;
+    // Effet contre
+    if (e.t === 'counter') { S.gold = Math.max(0, S.gold - 5); msg += ` Il vole 5 or !`; }
+    if (e.t === 'counterattack') { S.hp -= 5; msg += ` Contre-attaque : −5 PV !`; }
+    if (e.t === 'steal' && S.gold >= 10) { S.gold -= 10; msg += ` Il prend 10 or !`; }
+  }
+
+  if (adv !== 'lose') {
+    if (card.b) { S.shield += card.b; msg += ` 🛡️ +${card.b} bouclier.`; }
+    if (card.w) { drawCards(card.w); msg += ` 📖 Pioche ${card.w}.`; }
+  }
+
+  // Effets du monstre quand il est attaqué
+  if (e.t === 'reflect') { S.hp -= 2; msg += ` 🔷 Renvoi : −2 PV.`; }
+  if (e.t === 'crystal') { S.hp -= 3; msg += ` 💎 Renvoi : −3 PV.`; }
+  if (e.t === 'thorns' || e.t === 'feathers' || e.t === 'spores' || e.t === 'trail') { S.hp -= 2; msg += ` 📖 Pioche : −2 PV.`; }
+
+  S.msg = msg;
+  addLog(msg, adv);
+
+  if (S.hp <= 0) return endGame(false);
+  if (S.foe.hp <= 0) return winFight();
+
+  S.last = card.t;
+  S.seen = true;
+  S.count++;
+  if (S.count % 2 === 0) {
+    S.sign = randomOf(['r','p','s']);
+    S.seen = false;
+    addLog('🔄 La posture change !', 'net');
+  }
+
+  render();
+}
+
+function endTurn() {
+  if (S.mode !== 'fight') return;
+
+  // Tour du monstre
+  const e = S.foe.effect;
+  let atk = S.foe.atk;
+
+  // Effets d'attaque du monstre
+  if (e.t === 'first' && S.turn === 1) atk += 3;
+  if (e.t === 'first' && S.turn === 1) atk += 5;
+  if (e.t === 'rage' && S.foe.hp < S.foe.maxHp / 2) atk += 3;
+  if (e.t === 'enrage') atk += (S.turn - 1) * 2;
+  if (e.t === 'berserk' && S.foe.hp < 20) atk *= 2;
+  if (e.t === 'fury' && S.foe.hp < 30) atk *= 2;
+  if (e.t === 'chaos') atk += (S.turn % 2 === 0 ? 3 : -3);
+  if (e.t === 'fast' || e.t === 'double' || e.t === 'dance') {
+    // Attaque double
+    let hit1 = Math.max(0, Math.floor(atk/2) + rand(3) - S.shield);
+    let hit2 = Math.max(0, Math.floor(atk/2) + rand(3) - S.shield);
+    S.hp -= hit1 + hit2;
+    addLog(`⚔️ ${S.foe.name} attaque deux fois : −${hit1 + hit2} PV !`, 'lose');
+  } else if (e.t === 'multi') {
+    let hit1 = Math.max(0, 4 - S.shield);
+    let hit2 = Math.max(0, 4 - S.shield);
+    S.hp -= hit1 + hit2;
+    addLog(`✂️ Les têtes attaquent : −${hit1 + hit2} PV !`, 'lose');
+  } else {
+    let hit = Math.max(0, atk + rand(4) - S.shield);
+    // Ignorer bouclier
+    if (e.t === 'pierce' || e.t === 'phase' || e.t === 'fog' && S.turn <= 2 || e.t === 'fly' && S.turn <= 2 || e.t === 'specter' || e.t === 'tide' && S.turn <= 2) {
+      hit = atk + rand(4);
+    }
+    S.hp -= hit;
+    addLog(`⚔️ ${S.foe.name} attaque : −${hit} PV !`, 'lose');
+  }
+
+  // Effets de fin de tour du monstre
+  if (e.t === 'turn' || e.t === 'regen' || e.t === 'regrow' || e.t === 'magma') {
+    const heal = e.t === 'turn' ? 2 : e.t === 'regen' ? 3 : e.t === 'regrow' ? 8 : 5;
+    S.foe.hp = Math.min(S.foe.maxHp, S.foe.hp + heal);
+    addLog(`💚 ${S.foe.name} récupère ${heal} PV !`, 'net');
+  }
+  if (e.t === 'build') { S.foe.shield += 5; addLog('🏗️ Le monstre gagne 5 bouclier !', 'net'); }
+  if (e.t === 'lava') { S.hp -= 3; addLog('🌋 Lava : −3 PV !', 'lose'); }
+  if (e.t === 'dread' || e.t === 'primordialfear') { S.energy = Math.max(0, S.energy - 1); }
+  if (e.t === 'fear') { S.energyPenalty = 1; }
+  if (e.t === 'drain' || e.t === 'soul' || e.t === 'souldrain' || e.t === 'massdrain' || e.t === 'pump') {
+    const drain = e.t === 'drain' ? 5 : e.t === 'soul' ? 5 : 5;
+    S.hp = Math.max(0, S.hp - drain);
+    S.foe.hp = Math.min(S.foe.maxHp, S.foe.hp + drain);
+    addLog(`🩸 Le monstre draine ${drain} PV !`, 'lose');
+  }
+  if (e.t === 'breath' && S.turn % 3 === 0) { S.hp -= 8; addLog('🔥 Souffle de dragon : −8 PV !', 'lose'); }
+  if (e.t === 'erupt' && S.turn % 3 === 0) { S.hp -= 10; addLog('💥 Éruption : −10 PV !', 'lose'); }
+  if (e.t === 'storm' && S.turn % 3 === 0) { S.hp -= 5; addLog('🌪️ Tempête : −5 PV !', 'lose'); }
+  if (e.t === 'teleport' || e.t === 'masstele' || e.t === 'duality' || e.t === 'shadowspeed') {
+    S.sign = randomOf(['r','p','s']);
+    S.seen = false;
+  }
+
+  if (S.hp <= 0) return endGame(false);
+
+  // Préparer le prochain tour
+  S.disc.push(...S.hand);
+  S.hand = [];
+  S.energy = 3 - (S.energyPenalty || 0);
+  S.energyPenalty = 0;
+  S.shield = 0;
+  S.last = null;
+  S.turn++;
+
+  if (S.nopickNext) {
+    addLog('🔮 Tu ne pioches pas ce tour !', 'lose');
+    S.nopickNext = false;
+  } else {
+    drawCards(5);
+  }
+
+  // Effet nopick
+  if (e.t === 'nopick') S.nopickNext = true;
+
+  S.msg = `Tour ${S.turn} — À toi de jouer !`;
+  render();
+}
+
+function winFight() {
+  S.mode = 'reward';
+  const gold = 20 + rand(11);
+  S.gold += gold;
+  S.hp = Math.min(S.maxHp, S.hp + 5);
+  addLog(`🏆 Victoire ! +${gold} or, +5 PV`, 'win');
+  render();
+}
+
+function endGame(won) {
+  S.mode = won ? 'victory' : 'defeat';
+  render();
+}
+
+function nextLevel() {
+  if (S.level >= 5) {
+    S.mode = 'victory';
+  } else {
+    S.level++;
+    S.mode = 'map';
+    // Choix de récompense
+    S.loot = shuffle([...LOOT]).slice(0, 3);
+    S.mode = 'loot';
+  }
+  render();
+}
+
+function takeLoot(idx) {
+  if (idx >= 0 && S.loot[idx]) {
+    S.deck.push(S.loot[idx]);
+  }
+  S.mode = 'map';
+  render();
+}
+
+// ============ RENDU ============
+function barHTML(current, max, shield = 0) {
+  const hpPercent = Math.max(0, Math.min(100, current / max * 100));
+  const shPercent = Math.max(0, Math.min(100, shield / max * 100));
+  return `<div class="bar">
+    <div class="fill hp" style="width:${hpPercent}%"></div>
+    ${shield > 0 ? `<div class="fill sh" style="width:${shPercent}%;margin-left:${hpPercent}%"></div>` : ''}
+    <span>${Math.max(0, current)} / ${max}${shield > 0 ? ` 🛡️ ${shield}` : ''}</span>
+  </div>`;
+}
+
+function cardHTML(card, idx, playable, showAdv = false) {
+  const t = TYPES[card.t];
+  const adv = showAdv && S.mode === 'fight' ? getAdvantage(card.t) : null;
+  const advBadge = adv ? `<div class="c-adv adv-${adv}">${adv === 'win' ? '✅ +2' : adv === 'lose' ? '❌ −2' : '➖ 0'}</div>` : '';
+  const stats = [];
+  if (card.d) stats.push(`⚔️${card.d}`);
+  if (card.b) stats.push(`🛡️+${card.b}`);
+  if (card.w) stats.push(`📖${card.w}`);
+  if (card.k) stats.push(`⚡+${card.k}`);
+  return `<div class="card ${card.t} ${playable ? '' : 'disabled'}" onclick="${playable ? `playCard(${idx})` : ''}">
+    <div class="c-cost">${card.c}</div>
+    <div class="c-icon">${t.icon}</div>
+    <div class="c-name">${card.n}</div>
+    <div class="c-stats">${stats.join(' ')}</div>
+    ${advBadge}
+  </div>`;
+}
+
+function energyHTML() {
+  let orbs = '';
+  for (let i = 0; i < 3; i++) {
+    orbs += `<div class="energy-orb ${i >= S.energy ? 'empty' : ''}"></div>`;
+  }
+  return `<div class="energy">${orbs}</div>`;
+}
+
+function levelTrackHTML() {
+  let dots = '';
+  for (let i = 1; i <= 5; i++) {
+    const cls = i < S.level ? 'done' : i === S.level ? 'active' : '';
+    const icon = i === 5 ? '👑' : '⭐'.repeat(i > 3 ? 3 : i);
+    dots += `<div class="level-dot ${cls}">${icon}</div>`;
+  }
+  return `<div class="level-track">${dots}</div>`;
+}
+
+function logHTML() {
+  if (!S.log || S.log.length === 0) return '';
+  return `<div class="log">${S.log.map(l => `<p class="${l.type}">${l.msg}</p>`).join('')}</div>`;
+}
+
+function render() {
+  const g = document.getElementById('game');
+
+  if (S.mode === 'start' || !S.mode) {
+    g.innerHTML = `
+      <h1>⚔️ Les Trois Arcanes ⚔️</h1>
+      <div class="box center">
+        <div class="big-icon">🎴</div>
+        <h2>Jeu de cartes roguelike coopératif</h2>
+        <p>Affronte 5 niveaux de monstres avec des effets cachés !</p>
+        <button class="btn" onclick="startGame()">▶️ Commencer l'aventure</button>
+      </div>
+      <div class="box">
+        <h3>📖 Règles rapides</h3>
+        <p>✅ <b>Avantage</b> : +2 dégâts, pas de contre</p>
+        <p>➖ <b>Neutre</b> : dégâts normaux</p>
+        <p>❌ <b>Contré</b> : −2 dégâts, tu subis 2 dégâts</p>
+        <p style="margin-top:10px;color:#888;font-size:0.9rem">⛰️ Pierre bat 🗡️ Ciseaux • 📜 Papier bat ⛰️ Pierre • 🗡️ Ciseaux bat 📜 Papier</p>
+      </div>`;
+    return;
+  }
+
+  if (S.mode === 'map') {
+    g.innerHTML = `
+      <h1>⚔️ Les Trois Arcanes</h1>
+      ${levelTrackHTML()}
+      <div class="box center">
+        <h2>Niveau ${S.level} / 5</h2>
+        <p>❤️ ${S.hp}/${S.maxHp} PV &nbsp; 💰 ${S.gold} or &nbsp; 🃏 ${S.deck.length} cartes</p>
+        <p style="margin:15px 0">Prochain adversaire : un monstre de niveau ${S.level}</p>
+        <button class="btn btn-danger" onclick="startFight()">⚔️ Affronter le monstre</button>
+      </div>
+      ${logHTML()}`;
+    return;
+  }
+
+  if (S.mode === 'fight') {
+    const F = S.foe;
+    const postureVisible = S.seen && !S.fogActive;
+    const postureHTML = postureVisible
+      ? `<div class="posture ${S.sign}">${TYPES[S.sign].icon} ${TYPES[S.sign].name}</div>`
+      : `<div class="posture hidden">❓ Posture cachée</div>`;
+
+    g.innerHTML = `
+      <h1 style="font-size:1.3rem">Niveau ${S.level} ${S.level === 5 ? '👑' : '⭐'}</h1>
+      ${levelTrackHTML()}
+
+      <div class="box monster-display">
+        <div class="monster-icon">${F.icon}</div>
+        <div class="monster-name">${F.name} ${F.boss ? '👑' : ''}</div>
+        <div class="monster-stats">⚔️ Attaque : ${F.atk}–${F.atk + 3}</div>
+        ${barHTML(F.hp, F.maxHp, F.shield)}
+        ${postureHTML}
+        <div class="effect-reveal"><b>🎴 Effet :</b> ${F.effect.d}</div>
+      </div>
+
+      <div class="msg info">${S.msg || 'À toi de jouer !'}</div>
+      ${logHTML()}
+
+      <div class="box">
+        <div class="row">
+          <span class="stat">❤️ ${Math.max(0, S.hp)}/${S.maxHp}</span>
+          <span>${energyHTML()} ${S.energy}/3</span>
+          <span class="stat">🛡️ ${S.shield}</span>
+        </div>
+        ${barHTML(S.hp, S.maxHp, S.shield)}
+      </div>
+
+      <h3 style="text-align:center;margin:10px 0">Ta main :</h3>
+      <div class="cards">
+        ${S.hand.map((c, i) => cardHTML(c, i, c.c <= S.energy, true)).join('')}
+      </div>
+
+      <div class="center">
+        <button class="btn btn-blue" onclick="endTurn()">⏭️ Finir le tour</button>
+      </div>`;
+    return;
+  }
+
+  if (S.mode === 'loot') {
+    g.innerHTML = `
+      <h1>🎁 Récompense</h1>
+      ${levelTrackHTML()}
+      <div class="box center">
+        <h2>Choisis une carte pour ton deck</h2>
+        <p>❤️ ${S.hp}/${S.maxHp} PV &nbsp; 💰 ${S.gold} or</p>
+      </div>
+      <div class="cards">
+        ${S.loot.map((c, i) => cardHTML(c, i, true, false).replace(`playCard(${i})`, `takeLoot(${i})`)).join('')}
+      </div>
+      <div class="center">
+        <button class="btn" onclick="takeLoot(-1)">Passer</button>
+      </div>`;
+    return;
+  }
+
+  if (S.mode === 'reward') {
+    g.innerHTML = `
+      <h1>🏆 Victoire !</h1>
+      ${levelTrackHTML()}
+      <div class="box center">
+        <div class="big-icon">🎉</div>
+        <h2>Monstre vaincu !</h2>
+        <p>❤️ ${S.hp}/${S.maxHp} PV &nbsp; 💰 ${S.gold} or</p>
+        <p>+5 PV récupérés, +or gagné</p>
+        <button class="btn" onclick="nextLevel()">➡️ Continuer</button>
+      </div>`;
+    return;
+  }
+
+  if (S.mode === 'victory') {
+    g.innerHTML = `
+      <h1>🏆 Victoire !</h1>
+      <div class="box center">
+        <div class="big-icon">👑</div>
+        <h2>Tu as battu les Trois Arcanes !</h2>
+        <p>❤️ ${S.hp}/${S.maxHp} PV &nbsp; 💰 ${S.gold} or &nbsp; 🃏 ${S.deck.length} cartes</p>
+        <p style="margin:20px 0">Tu as survécu à tous les niveaux et vaincu les boss finaux !</p>
+        <button class="btn" onclick="startGame()">🔄 Nouvelle partie</button>
+      </div>`;
+    return;
+  }
+
+  if (S.mode === 'defeat') {
+    g.innerHTML = `
+      <h1>💀 Défaite</h1>
+      <div class="box center">
+        <div class="big-icon">💀</div>
+        <h2>Tu es tombé au niveau ${S.level}...</h2>
+        <p>💰 ${S.gold} or &nbsp; 🃏 ${S.deck.length} cartes</p>
+        <button class="btn" onclick="startGame()">🔄 Réessayer</button>
+      </div>`;
+    return;
+  }
+}
+
+// Démarrer
+S.mode = 'start';
+render();
+</script>
+</body>
+</html>
