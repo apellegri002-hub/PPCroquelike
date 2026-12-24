@@ -299,7 +299,7 @@ function startFight() {
     icon: monsterCards[0].icon,
     hp: monsterCards[0].hp,
     maxHp: monsterCards[0].hp,
-    atk: monsterCards[0].atk + rand(3),
+    atk: monsterCards[0].atk,
     boss: monsterCards[0].boss || false,
     shield: 0,
     // Deck de cartes du monstre (mélangé)
@@ -446,10 +446,10 @@ function endTurn() {
   if (e.t === 'fury' && S.foe.hp < 30) atk *= 2;
   if (e.t === 'chaos') atk += (S.turn % 2 === 0 ? 3 : -3);
 
-  // Attaque du monstre
+  // Attaque du monstre (dégâts fixes)
   if (e.t === 'double' || e.t === 'fast' || e.t === 'dance') {
-    let hit1 = Math.max(0, Math.floor(atk/2) + rand(3) - S.shield);
-    let hit2 = Math.max(0, Math.floor(atk/2) + rand(3) - S.shield);
+    let hit1 = Math.max(0, Math.floor(atk/2) - S.shield);
+    let hit2 = Math.max(0, Math.floor(atk/2) - S.shield);
     S.hp -= hit1 + hit2;
     addLog(`⚔️ ${S.foe.name} attaque deux fois : −${hit1 + hit2} PV !`, 'lose');
   } else if (e.t === 'multi') {
@@ -458,12 +458,12 @@ function endTurn() {
     S.hp -= hit1 + hit2;
     addLog(`✂️ Les têtes attaquent : −${hit1 + hit2} PV !`, 'lose');
   } else {
-    let hit = Math.max(0, atk + rand(4) - S.shield);
+    let hit = Math.max(0, atk - S.shield);
     if (e.t === 'pierce' || e.t === 'phase' || e.t === 'specter' || (e.t === 'fly' && S.turn <= 2) || (e.t === 'tide' && S.turn <= 2)) {
-      hit = atk + rand(4);
+      hit = atk;
     }
     S.hp -= hit;
-    addLog(`⚔️ ${S.foe.name} attaque : −${hit} PV !`, 'lose');
+    addLog(`⚔️ ${S.foe.name} inflige ${hit} dégâts fixes !`, 'lose');
   }
 
   // Effets de fin de tour
@@ -598,11 +598,11 @@ function logHTML() {
 function monsterCardHTML() {
   if (!S.currentMonsterCard) return '';
   const c = S.currentMonsterCard;
-  return `<div class="monster-card-slot revealed" style="border-color:${TYPES[c.type].color}">
-    <div style="text-align:center">
-      <div style="font-size:1.5rem">${TYPES[c.type].icon}</div>
-      <div style="font-size:0.6rem">${TYPES[c.type].name}</div>
-    </div>
+  const dmg = S.foe.atk;
+  return `<div class="monster-card-slot revealed" style="border-color:${TYPES[c.type].color};width:100px;height:140px;flex-direction:column;padding:6px">
+    <div style="font-size:1.8rem">${TYPES[c.type].icon}</div>
+    <div style="font-size:0.65rem;font-weight:bold;margin:2px 0">${TYPES[c.type].name}</div>
+    <div style="font-size:0.7rem;color:#f87171;font-weight:bold">⚔️ ${dmg} dégâts</div>
   </div>`;
 }
 
@@ -623,6 +623,7 @@ function render() {
         <p>🃏 <b>Cartes monstres typées</b> : chaque carte a un type (⛰️📜🗡️) visible</p>
         <p>👀 <b>Posture visible</b> : le type de la carte du monstre = sa posture</p>
         <p>🔄 <b>Nouveau tour</b> : le monstre pioche une nouvelle carte révélée</p>
+        <p>⚔️ <b>Dégâts fixes</b> : le monstre inflige toujours le même nombre de dégâts (pas de hasard)</p>
         <p style="margin-top:10px;color:#888;font-size:0.9rem">💡 Les badges ✅/❌/➖ t'indiquent l'avantage de chaque carte</p>
       </div>`;
     return;
@@ -659,13 +660,16 @@ function render() {
       <div class="box monster-display">
         <div class="monster-icon">${F.icon}</div>
         <div class="monster-name">${F.name} ${F.boss ? '👑' : ''}</div>
-        <div class="monster-stats">⚔️ Attaque : ${F.atk}–${F.atk + 3} &nbsp; 🃏 Deck: ${F.deck.length} cartes</div>
+        <div class="monster-stats">⚔️ Dégâts fixes : <b style="color:#f87171">${F.atk}</b> &nbsp; 🃏 Deck: ${F.deck.length} cartes</div>
         ${barHTML(F.hp, F.maxHp, F.shield)}
         <div style="margin:10px 0">
           <span style="font-size:0.8rem;color:#888">Carte du monstre :</span>
           ${monsterCardHTML()}
         </div>
         ${postureHTML}
+        <div style="margin:8px 0;padding:8px;background:#c9354522;border-radius:6px;border:1px solid #c93545">
+          <span style="color:#f87171;font-weight:bold">⚔️ Fin de tour : infligera <b>${F.atk}</b> dégâts fixes</span>
+        </div>
         ${effectHTML}
       </div>
 
