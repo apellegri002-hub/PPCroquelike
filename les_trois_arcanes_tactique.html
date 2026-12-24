@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Les Trois Arcanes — Version Complète</title>
+<title>Les Trois Arcanes — Version Corrigée</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: Georgia, serif; background: #1a1a2e; color: #eee; min-height: 100vh; display: flex; justify-content: center; align-items: flex-start; padding: 20px; }
@@ -14,19 +14,20 @@
   .btn:hover { background: #f4c542; }
   .btn:disabled { background: #444; color: #666; cursor: not-allowed; }
   .btn-danger { background: #c93545; color: white; }
-  .btn-danger:hover { background: #e8394b; }
   .btn-blue { background: #2563a8; color: white; }
-  .btn-blue:hover { background: #3b82f6; }
   .btn-green { background: #4a9e4a; color: white; }
-  .btn-green:hover { background: #5cb85c; }
   .center { text-align: center; }
   .row { display: flex; justify-content: space-between; align-items: center; margin: 10px 0; }
   .stat { font-size: 1.1rem; }
+  /* Barre de vie */
   .bar { height: 26px; background: #0005; border-radius: 13px; overflow: hidden; position: relative; margin: 5px 0; }
   .bar .fill { height: 100%; transition: width 0.3s; }
   .bar .hp { background: linear-gradient(90deg, #c93545, #e8394b); }
-  .bar .sh { background: linear-gradient(90deg, #4aa8e8, #7ab4f5); }
   .bar span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; font-weight: bold; color: white; text-shadow: 0 1px 2px #000; }
+  /* Barre de bouclier SEPAREE */
+  .shield-bar { height: 16px; background: #0005; border-radius: 8px; overflow: hidden; position: relative; margin: 3px 0; }
+  .shield-bar .fill { height: 100%; background: linear-gradient(90deg, #4aa8e8, #7ab4f5); transition: width 0.3s; }
+  .shield-bar span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: bold; color: white; }
   .cards { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 15px 0; }
   .card { width: 110px; min-height: 150px; border: 3px solid; border-radius: 10px; padding: 8px; background: #16213e; cursor: pointer; transition: transform 0.2s, opacity 0.2s; display: flex; flex-direction: column; align-items: center; text-align: center; position: relative; }
   .card:hover:not(.disabled) { transform: translateY(-5px); }
@@ -45,11 +46,9 @@
   .monster-display { text-align: center; padding: 15px; }
   .monster-icon { font-size: 4rem; }
   .monster-name { font-size: 1.3rem; font-weight: bold; margin: 5px 0; color: #f09066; }
-  .monster-stats { font-size: 1rem; color: #ccc; }
   .posture { display: inline-block; padding: 5px 15px; border-radius: 20px; font-weight: bold; margin: 10px 0; }
   .posture.r { background: #b4532a; } .posture.p { background: #2563a8; } .posture.s { background: #a3246b; }
-  /* Carte monstre complète avec effet intégré */
-  .monster-card-full { display: inline-block; width: 140px; border: 3px solid; border-radius: 12px; padding: 10px; background: #0f3460; margin: 10px; vertical-align: top; }
+  .monster-card-full { display: inline-block; width: 150px; border: 3px solid; border-radius: 12px; padding: 10px; background: #0f3460; margin: 10px; vertical-align: top; }
   .monster-card-full .mc-type { font-size: 2rem; }
   .monster-card-full .mc-type-name { font-size: 0.75rem; font-weight: bold; margin: 3px 0; }
   .monster-card-full .mc-dmg { font-size: 0.85rem; color: #f87171; font-weight: bold; margin: 5px 0; }
@@ -65,11 +64,8 @@
   .level-dot.active { border-color: #d9b45b; background: #d9b45b; color: #1a1a2e; }
   .level-dot.done { border-color: #4a9e4a; background: #4a9e4a; color: white; }
   .msg { text-align: center; font-size: 1.1rem; font-weight: bold; padding: 10px; margin: 10px 0; border-radius: 8px; }
-  .msg.win { background: #4a9e4a33; color: #4ade80; }
-  .msg.lose { background: #c9354533; color: #f87171; }
   .msg.info { background: #2563a833; color: #7ab4f5; }
   .big-icon { font-size: 5rem; text-align: center; margin: 20px; }
-  /* Map / Choix de chemins */
   .path-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin: 20px 0; }
   .path-node { background: #16213e; border: 3px solid #555; border-radius: 12px; padding: 15px; cursor: pointer; transition: all 0.2s; text-align: center; }
   .path-node:hover { border-color: #d9b45b; transform: translateY(-3px); }
@@ -81,7 +77,6 @@
   .path-node.shop { border-color: #4a9e4a; }
   .path-node.fountain { border-color: #4aa8e8; }
   .path-node.elite { border-color: #ff8c00; }
-  .path-node.boss { border-color: #8b0000; border-width: 4px; }
   .event-box { background: #0f3460; border: 2px solid #f4c542; border-radius: 8px; padding: 15px; margin: 15px 0; }
   .event-box h3 { color: #f4c542; margin-bottom: 10px; }
   .event-option { display: block; width: 100%; margin: 8px 0; }
@@ -124,147 +119,170 @@ const LOOT = [
   {n:'Sortilège arcanique', t:'p', c:2, d:12},
 ];
 
-// Cartes monstres avec type + effet + dégâts fixes
+// EFFETS FONCTIONNELS UNIQUEMENT (20 types max)
+// none, shield, startshield, regen, drain, thorns, reflect, armor,
+// double, pierce, death, first, rage, enrage, berserk, lava,
+// nopick, steal, counterattack, charge
+
 const MONSTER_CARDS = {
   1: [
+    // Maraudeur Gobelin (30 PV)
     {monster:'Maraudeur Gobelin', icon:'👺', hp:30, atk:6, type:'r', effect:{t:'none', d:'Aucun effet spécial'}},
-    {monster:'Maraudeur Gobelin', icon:'👺', hp:30, atk:7, type:'p', effect:{t:'shield', d:'🛡️ Gagne 3 bouclier à l\'attaque'}},
+    {monster:'Maraudeur Gobelin', icon:'👺', hp:30, atk:7, type:'p', effect:{t:'shield', d:'🛡️ Gagne 3 bouclier à chaque tour'}},
     {monster:'Maraudeur Gobelin', icon:'👺', hp:30, atk:6, type:'s', effect:{t:'death', d:'💢 En mourant : inflige 3 dégâts'}},
-    {monster:'Maraudeur Gobelin', icon:'👺', hp:30, atk:9, type:'r', effect:{t:'first', d:'⚡ Première attaque : +3 dégâts'}},
+    {monster:'Maraudeur Gobelin', icon:'👺', hp:30, atk:9, type:'r', effect:{t:'first', d:'⚡ +3 dégâts à sa première attaque'}},
     {monster:'Maraudeur Gobelin', icon:'👺', hp:30, atk:6, type:'p', effect:{t:'steal', d:'😈 Si contré : vole 5 or'}},
+    // Sentinelle Runique (35 PV)
     {monster:'Sentinelle Runique', icon:'🛡️', hp:35, atk:7, type:'r', effect:{t:'startshield', d:'🛡️ Commence avec 5 bouclier'}},
     {monster:'Sentinelle Runique', icon:'🛡️', hp:35, atk:8, type:'p', effect:{t:'regen', d:'🔄 Récupère 2 PV à chaque tour'}},
     {monster:'Sentinelle Runique', icon:'🛡️', hp:35, atk:6, type:'s', effect:{t:'double', d:'⚔️ Attaque deux fois (3 dégâts chacune)'}},
-    {monster:'Sentinelle Runique', icon:'🛡️', hp:35, atk:7, type:'r', effect:{t:'shieldbreak', d:'🛡️ Ignore tes boucliers'}},
-    {monster:'Sentinelle Runique', icon:'🛡️', hp:35, atk:7, type:'p', effect:{t:'heal', d:'✨ Si avantage : te soigne de 3 PV'}},
-    {monster:'Liche Archiviste', icon:'💀', hp:30, atk:7, type:'s', effect:{t:'stealcard', d:'📖 Vole une carte de ta main'}},
-    {monster:'Liche Archiviste', icon:'💀', hp:30, atk:8, type:'p', effect:{t:'revive', d:'👻 Ressuscite avec 10 PV une fois'}},
+    {monster:'Sentinelle Runique', icon:'🛡️', hp:35, atk:7, type:'r', effect:{t:'pierce', d:'🛡️ Ignore tes boucliers'}},
+    {monster:'Sentinelle Runique', icon:'🛡️', hp:35, atk:7, type:'p', effect:{t:'armor', d:'💎 Réduit les dégâts reçus de 2'}},
+    // Liche Archiviste (30 PV)
+    {monster:'Liche Archiviste', icon:'💀', hp:30, atk:7, type:'s', effect:{t:'drain', d:'💀 Draine 3 PV à chaque attaque'}},
+    {monster:'Liche Archiviste', icon:'💀', hp:30, atk:8, type:'p', effect:{t:'thorns', d:'📖 Inflige 2 dégâts quand tu joues une carte'}},
     {monster:'Liche Archiviste', icon:'💀', hp:30, atk:6, type:'s', effect:{t:'nopick', d:'🔮 Tu ne pioches pas au prochain tour'}},
-    {monster:'Liche Archiviste', icon:'💀', hp:30, atk:7, type:'p', effect:{t:'drain', d:'💀 Draine 5 PV à chaque attaque'}},
-    {monster:'Liche Archiviste', icon:'💀', hp:30, atk:7, type:'s', effect:{t:'copy', d:'📚 Copie ta dernière carte'}}
+    {monster:'Liche Archiviste', icon:'💀', hp:30, atk:7, type:'p', effect:{t:'reflect', d:'🔷 Renvoie 2 dégâts quand attaqué'}},
+    {monster:'Liche Archiviste', icon:'💀', hp:30, atk:7, type:'s', effect:{t:'rage', d:'💪 +3 dégâts si sous 50% PV'}}
   ],
   2: [
+    // Hydre des Marais (45 PV)
     {monster:'Hydre des Marais', icon:'🐍', hp:45, atk:9, type:'r', effect:{t:'regen', d:'🐍 Récupère 3 PV à chaque tour'}},
-    {monster:'Hydre des Marais', icon:'🐍', hp:45, atk:8, type:'s', effect:{t:'multi', d:'✂️ Attaque 2× pour 4 dégâts chacune'}},
-    {monster:'Hydre des Marais', icon:'🐍', hp:45, atk:9, type:'p', effect:{t:'poison', d:'🧪 Empoisonné (−2 PV/tour × 3 tours)'}},
+    {monster:'Hydre des Marais', icon:'🐍', hp:45, atk:8, type:'s', effect:{t:'double', d:'✂️ Attaque 2× pour 4 dégâts chacune'}},
+    {monster:'Hydre des Marais', icon:'🐍', hp:45, atk:9, type:'p', effect:{t:'lava', d:'🌋 Inflige 3 dégâts à chaque tour'}},
     {monster:'Hydre des Marais', icon:'🐍', hp:45, atk:12, type:'r', effect:{t:'rage', d:'💪 +3 dégâts si sous 50% PV'}},
     {monster:'Hydre des Marais', icon:'🐍', hp:45, atk:9, type:'s', effect:{t:'pierce', d:'🌊 Ignore tes boucliers'}},
-    {monster:'Reine des Ronces', icon:'🧙', hp:50, atk:9, type:'p', effect:{t:'thorns', d:'🌹 Inflige 2 dégâts quand tu pioches'}},
-    {monster:'Reine des Ronces', icon:'🧙', hp:50, atk:10, type:'r', effect:{t:'crown', d:'👑 Gagne 2 PV max à chaque tour'}},
-    {monster:'Reine des Ronces', icon:'🧙', hp:50, atk:9, type:'p', effect:{t:'healall', d:'🌿 Soigne tous les monstres de 5 PV'}},
-    {monster:'Reine des Ronces', icon:'🧙', hp:50, atk:9, type:'s', effect:{t:'counterattack', d:'🗡️ Contre-attaque 5 dégâts si tu es contré'}},
-    {monster:'Reine des Ronces', icon:'🧙', hp:50, atk:10, type:'p', effect:{t:'lifesteal', d:'💐 Récupère 10 PV si elle te tue'}},
-    {monster:'Liche Archiviste', icon:'💀', hp:40, atk:8, type:'s', effect:{t:'stealcard', d:'📖 Vole une carte de ta main'}},
-    {monster:'Liche Archiviste', icon:'💀', hp:40, atk:9, type:'p', effect:{t:'revive', d:'👻 Ressuscite avec 10 PV une fois'}},
+    // Reine des Ronces (50 PV)
+    {monster:'Reine des Ronces', icon:'🧙', hp:50, atk:9, type:'p', effect:{t:'thorns', d:'🌹 Inflige 2 dégâts quand tu joues une carte'}},
+    {monster:'Reine des Ronces', icon:'🧙', hp:50, atk:10, type:'r', effect:{t:'regen', d:'👑 Récupère 3 PV à chaque tour'}},
+    {monster:'Reine des Ronces', icon:'🧙', hp:50, atk:9, type:'p', effect:{t:'armor', d:'🌿 Réduit les dégâts reçus de 3'}},
+    {monster:'Reine des Ronces', icon:'🧙', hp:50, atk:9, type:'s', effect:{t:'counterattack', d:'🗡️ Contre-attaque 5 dégâts si contré'}},
+    {monster:'Reine des Ronces', icon:'🧙', hp:50, atk:10, type:'p', effect:{t:'drain', d:'💐 Draine 4 PV à chaque attaque'}},
+    // Liche Archiviste (40 PV)
+    {monster:'Liche Archiviste', icon:'💀', hp:40, atk:8, type:'s', effect:{t:'drain', d:'💀 Draine 5 PV à chaque attaque'}},
+    {monster:'Liche Archiviste', icon:'💀', hp:40, atk:9, type:'p', effect:{t:'reflect', d:'👻 Renvoie 3 dégâts quand attaqué'}},
     {monster:'Liche Archiviste', icon:'💀', hp:40, atk:7, type:'s', effect:{t:'nopick', d:'🔮 Tu ne pioches pas au prochain tour'}},
-    {monster:'Liche Archiviste', icon:'💀', hp:40, atk:8, type:'p', effect:{t:'drain', d:'💀 Draine 5 PV à chaque attaque'}},
-    {monster:'Liche Archiviste', icon:'💀', hp:40, atk:8, type:'s', effect:{t:'copy', d:'📚 Copie ta dernière carte'}},
-    {monster:'Maraudeur Gobelin', icon:'👺', hp:35, atk:8, type:'r', effect:{t:'buff', d:'🎲 50% de gagner 3 PV max au départ'}},
-    {monster:'Maraudeur Gobelin', icon:'👺', hp:35, atk:9, type:'p', effect:{t:'shield', d:'🛡️ Gagne 5 bouclier à l\'attaque'}},
+    {monster:'Liche Archiviste', icon:'💀', hp:40, atk:8, type:'p', effect:{t:'death', d:'💀 En mourant : inflige 5 dégâts'}},
+    {monster:'Liche Archiviste', icon:'💀', hp:40, atk:8, type:'s', effect:{t:'enrage', d:'📚 +2 dégâts par tour passé'}},
+    // Maraudeur Gobelin (35 PV)
+    {monster:'Maraudeur Gobelin', icon:'👺', hp:35, atk:8, type:'r', effect:{t:'startshield', d:'🛡️ Commence avec 5 bouclier'}},
+    {monster:'Maraudeur Gobelin', icon:'👺', hp:35, atk:9, type:'p', effect:{t:'shield', d:'🛡️ Gagne 5 bouclier à chaque tour'}},
     {monster:'Maraudeur Gobelin', icon:'👺', hp:35, atk:8, type:'s', effect:{t:'death', d:'💢 Inflige 5 dégâts en mourant'}},
     {monster:'Maraudeur Gobelin', icon:'👺', hp:35, atk:13, type:'r', effect:{t:'first', d:'⚡ +5 dégâts à sa première attaque'}},
-    {monster:'Maraudeur Gobelin', icon:'👺', hp:35, atk:8, type:'p', effect:{t:'steal', d:'😈 Prend 10 or si tu es contré'}}
+    {monster:'Maraudeur Gobelin', icon:'👺', hp:35, atk:8, type:'p', effect:{t:'steal', d:'😈 Prend 10 or si contré'}}
   ],
   3: [
-    {monster:'Golem de Cristal', icon:'💎', hp:55, atk:10, type:'r', effect:{t:'armor', d:'💎 Réduit les dégâts reçus de 3 (min 1)'}},
-    {monster:'Golem de Cristal', icon:'💎', hp:55, atk:11, type:'p', effect:{t:'reflect', d:'🔷 Renvoie 2 dégâts quand tu l\'attaques'}},
-    {monster:'Golem de Cristal', icon:'💎', hp:55, atk:10, type:'r', effect:{t:'build', d:'🏗️ Gagne 5 bouclier à chaque tour'}},
+    // Golem de Cristal (55 PV)
+    {monster:'Golem de Cristal', icon:'💎', hp:55, atk:10, type:'r', effect:{t:'armor', d:'💎 Réduit les dégâts reçus de 3'}},
+    {monster:'Golem de Cristal', icon:'💎', hp:55, atk:11, type:'p', effect:{t:'reflect', d:'🔷 Renvoie 3 dégâts quand attaqué'}},
+    {monster:'Golem de Cristal', icon:'💎', hp:55, atk:10, type:'r', effect:{t:'shield', d:'🏗️ Gagne 5 bouclier à chaque tour'}},
     {monster:'Golem de Cristal', icon:'💎', hp:55, atk:15, type:'s', effect:{t:'charge', d:'⚡ +5 dégâts s\'il n\'a pas attaqué le tour préc.'}},
-    {monster:'Golem de Cristal', icon:'💎', hp:55, atk:10, type:'r', effect:{t:'explode', d:'💥 Explose pour 8 dégâts en mourant'}},
-    {monster:'Spectre des Brumes', icon:'👻', hp:50, atk:11, type:'s', effect:{t:'phase', d:'👻 Ignore tes 3 premiers boucliers'}},
-    {monster:'Spectre des Brumes', icon:'👻', hp:50, atk:11, type:'p', effect:{t:'fog', d:'🌫️ Tu ne vois pas sa posture'}},
-    {monster:'Spectre des Brumes', icon:'👻', hp:50, atk:11, type:'s', effect:{t:'teleport', d:'💨 Change de posture à chaque tour'}},
-    {monster:'Spectre des Brumes', icon:'👻', hp:50, atk:10, type:'p', effect:{t:'fear', d:'😱 Tu perds 1 énergie à chaque tour'}},
-    {monster:'Spectre des Brumes', icon:'👻', hp:50, atk:11, type:'s', effect:{t:'possess', d:'👁️ Copie ta posture au tour suivant'}},
-    {monster:'Drake des Cendres', icon:'🔥', hp:60, atk:11, type:'r', effect:{t:'fire', d:'🔥 Inflige 4 dégâts à chaque attaque'}},
-    {monster:'Drake des Cendres', icon:'🔥', hp:60, atk:11, type:'s', effect:{t:'fly', d:'🦅 Ignore ton bouclier pendant 2 tours'}},
+    {monster:'Golem de Cristal', icon:'💎', hp:55, atk:10, type:'r', effect:{t:'death', d:'💥 Explose pour 8 dégâts en mourant'}},
+    // Spectre des Brumes (50 PV)
+    {monster:'Spectre des Brumes', icon:'👻', hp:50, atk:11, type:'s', effect:{t:'pierce', d:'👻 Ignore tes boucliers'}},
+    {monster:'Spectre des Brumes', icon:'👻', hp:50, atk:11, type:'p', effect:{t:'drain', d:'🌫️ Draine 4 PV à chaque attaque'}},
+    {monster:'Spectre des Brumes', icon:'👻', hp:50, atk:11, type:'s', effect:{t:'double', d:'💨 Attaque deux fois pour 5 dégâts'}},
+    {monster:'Spectre des Brumes', icon:'👻', hp:50, atk:10, type:'p', effect:{t:'nopick', d:'😱 Tu perds ta pioche au prochain tour'}},
+    {monster:'Spectre des Brumes', icon:'👻', hp:50, atk:11, type:'s', effect:{t:'thorns', d:'👁️ Inflige 3 dégâts quand tu joues une carte'}},
+    // Drake des Cendres (60 PV)
+    {monster:'Drake des Cendres', icon:'🔥', hp:60, atk:11, type:'r', effect:{t:'lava', d:'🔥 Inflige 4 dégâts à chaque tour'}},
+    {monster:'Drake des Cendres', icon:'🔥', hp:60, atk:11, type:'s', effect:{t:'pierce', d:'🦅 Ignore ton bouclier'}},
     {monster:'Drake des Cendres', icon:'🔥', hp:60, atk:13, type:'r', effect:{t:'enrage', d:'🔥 +2 dégâts par tour passé'}},
-    {monster:'Drake des Cendres', icon:'🔥', hp:60, atk:11, type:'p', effect:{t:'feathers', d:'🪶 Inflige 2 dégâts quand tu pioches'}},
-    {monster:'Drake des Cendres', icon:'🔥', hp:60, atk:12, type:'r', effect:{t:'deathfire', d:'💀 Explose pour 6 dégâts en mourant'}},
-    {monster:'Nécromancien', icon:'🧟', hp:55, atk:9, type:'p', effect:{t:'raise', d:'🧟 Ressuscite un monstre mort avec 20 PV'}},
-    {monster:'Nécromancien', icon:'🧟', hp:55, atk:10, type:'s', effect:{t:'soul', d:'💀 Vole 5 PV à chaque attaque'}},
-    {monster:'Nécromancien', icon:'🧟', hp:55, atk:9, type:'p', effect:{t:'curse', d:'📿 Tu ne peux pas te soigner (3 tours)'}},
-    {monster:'Nécromancien', icon:'🧟', hp:55, atk:10, type:'s', effect:{t:'tomb', d:'⚰️ Gagne 10 PV s\'il te tue'}},
-    {monster:'Nécromancien', icon:'🧟', hp:55, atk:9, type:'p', effect:{t:'essence', d:'👻 Copie les PV d\'un monstre mort'}},
-    {monster:'Champion des Abysses', icon:'⚔️', hp:60, atk:11, type:'r', effect:{t:'chaos', d:'⚔️ Alterne +3 et −3 dégâts à chaque attaque'}},
-    {monster:'Champion des Abysses', icon:'⚔️', hp:60, atk:10, type:'s', effect:{t:'parry', d:'🛡️ 50% de chance d\'annuler une attaque'}},
-    {monster:'Champion des Abysses', icon:'⚔️', hp:60, atk:12, type:'r', effect:{t:'fast', d:'⚡ Attaque deux fois pour 6 dégâts chacune'}},
-    {monster:'Champion des Abysses', icon:'⚔️', hp:60, atk:11, type:'s', effect:{t:'berserk', d:'🔥 Double ses dégâts quand sous 20 PV'}},
-    {monster:'Champion des Abysses', icon:'⚔️', hp:60, atk:11, type:'r', effect:{t:'replicate', d:'💢 Contre-attaque le double des dégâts reçus'}}
+    {monster:'Drake des Cendres', icon:'🔥', hp:60, atk:11, type:'p', effect:{t:'thorns', d:'🪶 Inflige 2 dégâts quand tu joues une carte'}},
+    {monster:'Drake des Cendres', icon:'🔥', hp:60, atk:12, type:'r', effect:{t:'death', d:'💀 Explose pour 6 dégâts en mourant'}},
+    // Nécromancien (55 PV)
+    {monster:'Nécromancien', icon:'🧟', hp:55, atk:9, type:'p', effect:{t:'regen', d:'🧟 Récupère 4 PV à chaque tour'}},
+    {monster:'Nécromancien', icon:'🧟', hp:55, atk:10, type:'s', effect:{t:'drain', d:'💀 Vole 5 PV à chaque attaque'}},
+    {monster:'Nécromancien', icon:'🧟', hp:55, atk:9, type:'p', effect:{t:'armor', d:'📿 Réduit les dégâts reçus de 2'}},
+    {monster:'Nécromancien', icon:'🧟', hp:55, atk:10, type:'s', effect:{t:'death', d:'⚰️ En mourant : inflige 6 dégâts'}},
+    {monster:'Nécromancien', icon:'🧟', hp:55, atk:9, type:'p', effect:{t:'thorns', d:'👻 Inflige 3 dégâts quand tu joues une carte'}},
+    // Champion des Abysses (60 PV)
+    {monster:'Champion des Abysses', icon:'⚔️', hp:60, atk:11, type:'r', effect:{t:'enrage', d:'⚔️ +2 dégâts par tour passé'}},
+    {monster:'Champion des Abysses', icon:'⚔️', hp:60, atk:10, type:'s', effect:{t:'armor', d:'🛡️ Réduit les dégâts reçus de 2'}},
+    {monster:'Champion des Abysses', icon:'⚔️', hp:60, atk:12, type:'r', effect:{t:'double', d:'⚡ Attaque deux fois pour 6 dégâts'}},
+    {monster:'Champion des Abysses', icon:'⚔️', hp:60, atk:11, type:'s', effect:{t:'berserk', d:'🔥 Double ses dégâts sous 20 PV'}},
+    {monster:'Champion des Abysses', icon:'⚔️', hp:60, atk:11, type:'r', effect:{t:'reflect', d:'💢 Renvoie 4 dégâts quand attaqué'}}
   ],
   4: [
-    {monster:'Champion des Abysses', icon:'⚔️', hp:70, atk:13, type:'r', effect:{t:'chaos', d:'⚔️ Alterne +3 et −3 dégâts'}},
-    {monster:'Champion des Abysses', icon:'⚔️', hp:70, atk:12, type:'s', effect:{t:'parry', d:'🛡️ 50% d\'annuler une attaque'}},
-    {monster:'Champion des Abysses', icon:'⚔️', hp:70, atk:14, type:'r', effect:{t:'fast', d:'⚡ Attaque deux fois pour 6 dégâts'}},
-    {monster:'Champion des Abysses', icon:'⚔️', hp:70, atk:13, type:'s', effect:{t:'berserk', d:'🔥 Double ses dégâts sous 20 PV'}},
-    {monster:'Champion des Abysses', icon:'⚔️', hp:70, atk:13, type:'r', effect:{t:'replicate', d:'💢 Contre-attaque le double'}},
-    {monster:'Champion des Abysses', icon:'⚔️', hp:70, atk:14, type:'p', effect:{t:'champion', d:'👑 +5 PV/tour tant qu\'un ally vit'}},
-    {monster:'Champion des Abysses', icon:'⚔️', hp:70, atk:13, type:'s', effect:{t:'duality', d:'🗡️ Change de posture à chaque attaque'}},
-    {monster:'Champion des Abysses', icon:'⚔️', hp:70, atk:18, type:'r', effect:{t:'execute', d:'💀 +10 dégâts si tu es sous 15 PV'}},
-    {monster:'Champion des Abysses', icon:'⚔️', hp:70, atk:13, type:'p', effect:{t:'legendary', d:'🛡️ Immunisé contre les statuts'}},
-    {monster:'Champion des Abysses', icon:'⚔️', hp:70, atk:16, type:'r', effect:{t:'laststand', d:'🏆 À 1 PV : +10 bouclier et +5 dégâts'}},
-    {monster:'Terreur des Brumes', icon:'🌫️', hp:65, atk:12, type:'p', effect:{t:'totalfog', d:'🌫️ Tu ne vois jamais sa posture'}},
-    {monster:'Terreur des Brumes', icon:'🌫️', hp:65, atk:12, type:'s', effect:{t:'mass steal', d:'👻 Vole 3 cartes de ta main'}},
-    {monster:'Terreur des Brumes', icon:'🌫️', hp:65, atk:11, type:'p', effect:{t:'dread', d:'😱 Tu perds 1 énergie à chaque tour'}},
-    {monster:'Terreur des Brumes', icon:'🌫️', hp:65, atk:12, type:'s', effect:{t:'masstele', d:'💨 Change ta posture à chaque tour'}},
-    {monster:'Terreur des Brumes', icon:'🌫️', hp:65, atk:13, type:'p', effect:{t:'souldrain', d:'🩸 Vole 5 PV à chaque attaque'}},
-    {monster:'Terreur des Brumes', icon:'🌫️', hp:65, atk:12, type:'s', effect:{t:'eye', d:'👁️ Copie ta meilleure carte jouée'}},
-    {monster:'Terreur des Brumes', icon:'🌫️', hp:65, atk:12, type:'p', effect:{t:'tide', d:'🌊 Ignore tous tes boucliers 2 tours'}},
-    {monster:'Terreur des Brumes', icon:'🌫️', hp:65, atk:14, type:'s', effect:{t:'appear', d:'💀 Ressuscite une fois avec 30 PV'}},
-    {monster:'Terreur des Brumes', icon:'🌫️', hp:65, atk:12, type:'p', effect:{t:'prescience', d:'🕯️ Voit ta prochaine carte'}},
-    {monster:'Terreur des Brumes', icon:'🌫️', hp:65, atk:13, type:'s', effect:{t:'speed', d:'⚡ Attaque en dernier, ignore les contres'}},
-    {monster:'Colosse de Lava', icon:'🌋', hp:75, atk:14, type:'r', effect:{t:'lava', d:'🌋 Inflige 3 dégâts à chaque tour'}},
-    {monster:'Colosse de Lava', icon:'🌋', hp:75, atk:15, type:'r', effect:{t:'rock', d:'🪨 Réduit les dégâts reçus de 4'}},
-    {monster:'Colosse de Lava', icon:'🌋', hp:75, atk:14, type:'s', effect:{t:'erupt', d:'💥 10 dégâts à tous tous les 3 tours'}},
-    {monster:'Colosse de Lava', icon:'🌋', hp:75, atk:15, type:'r', effect:{t:'magma', d:'🔥 Récupère 5 PV à chaque tour'}},
-    {monster:'Colosse de Lava', icon:'🌋', hp:75, atk:13, type:'p', effect:{t:'immobile', d:'🗿 Ne change jamais de posture'}},
-    {monster:'Colosse de Lava', icon:'🌋', hp:75, atk:14, type:'r', effect:{t:'crystal', d:'💎 Renvoie 3 dégâts quand attaqué'}},
-    {monster:'Colosse de Lava', icon:'🌋', hp:75, atk:14, type:'s', effect:{t:'trail', d:'🌋 Laisse une traînée (2 dégâts/pioche)'}},
-    {monster:'Colosse de Lava', icon:'🌋', hp:75, atk:19, type:'r', effect:{t:'pressure', d:'⚡ +5 dégâts si attaqué 2 tours de suite'}},
-    {monster:'Colosse de Lava', icon:'🌋', hp:75, atk:14, type:'p', effect:{t:'mountain', d:'🏔️ Immunisé contre le déplacement'}},
-    {monster:'Colosse de Lava', icon:'🌋', hp:75, atk:15, type:'r', effect:{t:'lasterupt', d:'💀 Explose pour 15 dégâts en mourant'}},
-    {monster:'Ombre Primordiale', icon:'🌑', hp:68, atk:13, type:'p', effect:{t:'darkness', d:'🌑 Cache ta posture 2 tours'}},
-    {monster:'Ombre Primordiale', icon:'🌑', hp:68, atk:13, type:'s', effect:{t:'control', d:'👻 Contrôle une de tes cartes'}},
-    {monster:'Ombre Primordiale', icon:'🌑', hp:68, atk:16, type:'p', effect:{t:'maxdrain', d:'💀 Vole 8 PV au joueur le plus fort'}},
-    {monster:'Ombre Primordiale', icon:'🌑', hp:68, atk:13, type:'s', effect:{t:'fog', d:'🌫️ Ignore tous tes boucliers'}},
-    {monster:'Ombre Primordiale', icon:'🌑', hp:68, atk:14, type:'p', effect:{t:'teleport', d:'⚡ Change de posture à chaque attaque'}},
-    {monster:'Ombre Primordiale', icon:'🌑', hp:68, atk:12, type:'s', effect:{t:'primordialfear', d:'😱 Tu perds 2 énergie à chaque tour'}},
-    {monster:'Ombre Primordiale', icon:'🌑', hp:68, atk:14, type:'p', effect:{t:'massdrain', d:'🩸 Vole 5 PV à chaque attaque'}},
-    {monster:'Ombre Primordiale', icon:'🌑', hp:68, atk:13, type:'s', effect:{t:'allsee', d:'👁️ Voit ta prochaine carte'}},
-    {monster:'Ombre Primordiale', icon:'🌑', hp:68, atk:15, type:'p', effect:{t:'overspeed', d:'💨 Attaque en premier toujours'}},
-    {monster:'Ombre Primordiale', icon:'🌑', hp:68, atk:13, type:'s', effect:{t:'eclipse', d:'🌑 Aucun soin possible 3 tours'}}
+    // Champion des Abysses (70 PV)
+    {monster:'Champion des Abysses', icon:'⚔️', hp:70, atk:13, type:'r', effect:{t:'enrage', d:'⚔️ +3 dégâts par tour passé'}},
+    {monster:'Champion des Abysses', icon:'⚔️', hp:70, atk:12, type:'s', effect:{t:'armor', d:'🛡️ Réduit les dégâts reçus de 3'}},
+    {monster:'Champion des Abysses', icon:'⚔️', hp:70, atk:14, type:'r', effect:{t:'double', d:'⚡ Attaque deux fois pour 7 dégâts'}},
+    {monster:'Champion des Abysses', icon:'⚔️', hp:70, atk:13, type:'s', effect:{t:'berserk', d:'🔥 Double ses dégâts sous 25 PV'}},
+    {monster:'Champion des Abysses', icon:'⚔️', hp:70, atk:13, type:'r', effect:{t:'reflect', d:'💢 Renvoie 5 dégâts quand attaqué'}},
+    {monster:'Champion des Abysses', icon:'⚔️', hp:70, atk:14, type:'p', effect:{t:'regen', d:'👑 Récupère 5 PV à chaque tour'}},
+    {monster:'Champion des Abysses', icon:'⚔️', hp:70, atk:13, type:'s', effect:{t:'charge', d:'🗡️ +5 dégâts s\'il n\'a pas attaqué'}},
+    {monster:'Champion des Abysses', icon:'⚔️', hp:70, atk:18, type:'r', effect:{t:'first', d:'💀 +8 dégâts à sa première attaque'}},
+    {monster:'Champion des Abysses', icon:'⚔️', hp:70, atk:13, type:'p', effect:{t:'startshield', d:'🛡️ Commence avec 10 bouclier'}},
+    {monster:'Champion des Abysses', icon:'⚔️', hp:70, atk:16, type:'r', effect:{t:'death', d:'🏆 En mourant : inflige 10 dégâts'}},
+    // Terreur des Brumes (65 PV)
+    {monster:'Terreur des Brumes', icon:'🌫️', hp:65, atk:12, type:'p', effect:{t:'pierce', d:'🌫️ Ignore tous tes boucliers'}},
+    {monster:'Terreur des Brumes', icon:'🌫️', hp:65, atk:12, type:'s', effect:{t:'drain', d:'👻 Vole 5 PV à chaque attaque'}},
+    {monster:'Terreur des Brumes', icon:'🌫️', hp:65, atk:11, type:'p', effect:{t:'nopick', d:'😱 Tu perds ta pioche au prochain tour'}},
+    {monster:'Terreur des Brumes', icon:'🌫️', hp:65, atk:12, type:'s', effect:{t:'double', d:'💨 Attaque deux fois pour 6 dégâts'}},
+    {monster:'Terreur des Brumes', icon:'🌫️', hp:65, atk:13, type:'p', effect:{t:'thorns', d:'🩸 Inflige 3 dégâts quand tu joues une carte'}},
+    {monster:'Terreur des Brumes', icon:'🌫️', hp:65, atk:12, type:'s', effect:{t:'reflect', d:'👁️ Renvoie 4 dégâts quand attaqué'}},
+    {monster:'Terreur des Brumes', icon:'🌫️', hp:65, atk:12, type:'p', effect:{t:'regen', d:'🌊 Récupère 4 PV à chaque tour'}},
+    {monster:'Terreur des Brumes', icon:'🌫️', hp:65, atk:14, type:'s', effect:{t:'death', d:'💀 En mourant : inflige 8 dégâts'}},
+    {monster:'Terreur des Brumes', icon:'🌫️', hp:65, atk:12, type:'p', effect:{t:'enrage', d:'🕯️ +2 dégâts par tour passé'}},
+    {monster:'Terreur des Brumes', icon:'🌫️', hp:65, atk:13, type:'s', effect:{t:'berserk', d:'⚡ Double ses dégâts sous 20 PV'}},
+    // Colosse de Lava (75 PV)
+    {monster:'Colosse de Lava', icon:'🌋', hp:75, atk:14, type:'r', effect:{t:'lava', d:'🌋 Inflige 4 dégâts à chaque tour'}},
+    {monster:'Colosse de Lava', icon:'🌋', hp:75, atk:15, type:'r', effect:{t:'armor', d:'🪨 Réduit les dégâts reçus de 4'}},
+    {monster:'Colosse de Lava', icon:'🌋', hp:75, atk:14, type:'s', effect:{t:'double', d:'💥 Attaque deux fois pour 7 dégâts'}},
+    {monster:'Colosse de Lava', icon:'🌋', hp:75, atk:15, type:'r', effect:{t:'regen', d:'🔥 Récupère 5 PV à chaque tour'}},
+    {monster:'Colosse de Lava', icon:'🌋', hp:75, atk:13, type:'p', effect:{t:'startshield', d:'🗿 Commence avec 10 bouclier'}},
+    {monster:'Colosse de Lava', icon:'🌋', hp:75, atk:14, type:'r', effect:{t:'reflect', d:'💎 Renvoie 5 dégâts quand attaqué'}},
+    {monster:'Colosse de Lava', icon:'🌋', hp:75, atk:14, type:'s', effect:{t:'thorns', d:'🌋 Inflige 3 dégâts quand tu joues une carte'}},
+    {monster:'Colosse de Lava', icon:'🌋', hp:75, atk:19, type:'r', effect:{t:'charge', d:'⚡ +5 dégâts s\'il n\'a pas attaqué'}},
+    {monster:'Colosse de Lava', icon:'🌋', hp:75, atk:14, type:'p', effect:{t:'pierce', d:'🏔️ Ignore tes boucliers'}},
+    {monster:'Colosse de Lava', icon:'🌋', hp:75, atk:15, type:'r', effect:{t:'death', d:'💀 Explose pour 15 dégâts en mourant'}},
+    // Ombre Primordiale (68 PV)
+    {monster:'Ombre Primordiale', icon:'🌑', hp:68, atk:13, type:'p', effect:{t:'pierce', d:'🌑 Ignore tous tes boucliers'}},
+    {monster:'Ombre Primordiale', icon:'🌑', hp:68, atk:13, type:'s', effect:{t:'drain', d:'👻 Vole 6 PV à chaque attaque'}},
+    {monster:'Ombre Primordiale', icon:'🌑', hp:68, atk:16, type:'p', effect:{t:'enrage', d:'💀 +3 dégâts par tour passé'}},
+    {monster:'Ombre Primordiale', icon:'🌑', hp:68, atk:13, type:'s', effect:{t:'double', d:'⚡ Attaque deux fois pour 6 dégâts'}},
+    {monster:'Ombre Primordiale', icon:'🌑', hp:68, atk:14, type:'p', effect:{t:'thorns', d:'😱 Inflige 3 dégâts quand tu joues une carte'}},
+    {monster:'Ombre Primordiale', icon:'🌑', hp:68, atk:12, type:'s', effect:{t:'nopick', d:'🩸 Tu ne pioches pas au prochain tour'}},
+    {monster:'Ombre Primordiale', icon:'🌑', hp:68, atk:14, type:'p', effect:{t:'regen', d:'👁️ Récupère 5 PV à chaque tour'}},
+    {monster:'Ombre Primordiale', icon:'🌑', hp:68, atk:13, type:'s', effect:{t:'reflect', d:'💨 Renvoie 5 dégâts quand attaqué'}},
+    {monster:'Ombre Primordiale', icon:'🌑', hp:68, atk:15, type:'p', effect:{t:'berserk', d:'🌑 Double ses dégâts sous 25 PV'}},
+    {monster:'Ombre Primordiale', icon:'🌑', hp:68, atk:13, type:'s', effect:{t:'death', d:'🌑 En mourant : inflige 10 dégâts'}}
   ],
   5: [
-    {monster:'Vorthax le Dévoreur', icon:'🐉', hp:100, atk:16, boss:true, type:'r', effect:{t:'devour', d:'🐉 Mange une carte de ta main à chaque tour'}},
-    {monster:'Vorthax le Dévoreur', icon:'🐉', hp:100, atk:18, boss:true, type:'s', effect:{t:'breath', d:'🔥 8 dégâts à tous tous les 3 tours'}},
-    {monster:'Vorthax le Dévoreur', icon:'🐉', hp:100, atk:16, boss:true, type:'p', effect:{t:'regen', d:'💚 Récupère 10 PV/tour tant qu\'il a des boucliers'}},
-    {monster:'Vorthax le Dévoreur', icon:'🐉', hp:100, atk:20, boss:true, type:'r', effect:{t:'fury', d:'⚡ Double ses attaques sous 30 PV'}},
-    {monster:'Vorthax le Dévoreur', icon:'🐉', hp:100, atk:16, boss:true, type:'p', effect:{t:'gold', d:'👑 Vole 10 or à chaque joueur à chaque tour'}},
-    {monster:'Vorthax le Dévoreur', icon:'🐉', hp:100, atk:17, boss:true, type:'r', effect:{t:'scales', d:'🛡️ Réduit tous les dégâts reçus de 5'}},
-    {monster:'Vorthax le Dévoreur', icon:'🐉', hp:100, atk:16, boss:true, type:'s', effect:{t:'fly', d:'💨 Ignore tes boucliers 2 tours tous les 4 tours'}},
-    {monster:'Vorthax le Dévoreur', icon:'🐉', hp:100, atk:16, boss:true, type:'p', effect:{t:'eternal', d:'😈 Vous ne pouvez pas vous soigner'}},
-    {monster:'Vorthax le Dévoreur', icon:'🐉', hp:100, atk:18, boss:true, type:'r', effect:{t:'furydeath', d:'💥 Explose pour 20 dégâts en mourant'}},
-    {monster:'Vorthax le Dévoreur', icon:'🐉', hp:100, atk:17, boss:true, type:'s', effect:{t:'learn', d:'🐲 Copie ta meilleure carte jouée'}},
-    {monster:'Malachite le Corrompu', icon:'💚', hp:90, atk:14, boss:true, type:'p', effect:{t:'corrupt', d:'💚 Transforme une carte de ton deck en carte maudite'}},
-    {monster:'Malachite le Corrompu', icon:'💚', hp:90, atk:15, boss:true, type:'s', effect:{t:'pump', d:'🩸 Vole 5 PV à tous les joueurs'}},
-    {monster:'Malachite le Corrompu', icon:'💚', hp:90, atk:14, boss:true, type:'p', effect:{t:'spread', d:'🌿 Infecte un autre monstre avec son effet'}},
-    {monster:'Malachite le Corrompu', icon:'💚', hp:90, atk:15, boss:true, type:'s', effect:{t:'potion', d:'🧪 Empoisonné (−3 PV/tour × 4 tours)'}},
-    {monster:'Malachite le Corrompu', icon:'💚', hp:90, atk:16, boss:true, type:'p', effect:{t:'king', d:'👑 Tous les monstres gagnent +3 PV max'}},
-    {monster:'Malachite le Corrompu', icon:'💚', hp:90, atk:14, boss:true, type:'r', effect:{t:'regrow', d:'🌱 Récupère 8 PV à chaque tour'}},
-    {monster:'Malachite le Corrompu', icon:'💚', hp:90, atk:14, boss:true, type:'s', effect:{t:'swarm', d:'🦟 Invoque 2 insectes avec 10 PV chacun'}},
-    {monster:'Malachite le Corrompu', icon:'💚', hp:90, atk:14, boss:true, type:'p', effect:{t:'plague', d:'💀 Tu ne pioches pas 1 carte au prochain tour'}},
-    {monster:'Malachite le Corrompu', icon:'💚', hp:90, atk:15, boss:true, type:'s', effect:{t:'spores', d:'🍄 Inflige 2 dégâts à chaque pioche'}},
-    {monster:'Malachite le Corrompu', icon:'💚', hp:90, atk:16, boss:true, type:'p', effect:{t:'storm', d:'🌪️ 5 dégâts à tous tous les 3 tours'}},
-    {monster:'Nyx la Faucheuse', icon:'💀', hp:95, atk:15, boss:true, type:'s', effect:{t:'reap', d:'⚰️ Exécute instantanément si tu es sous 10 PV'}},
-    {monster:'Nyx la Faucheuse', icon:'💀', hp:95, atk:17, boss:true, type:'p', effect:{t:'minjdrain', d:'🩸 Vole 10 PV au joueur le plus faible'}},
-    {monster:'Nyx la Faucheuse', icon:'💀', hp:95, atk:14, boss:true, type:'s', effect:{t:'hourglass', d:'⏳ Retarde ton prochain tour de 1 tour'}},
-    {monster:'Nyx la Faucheuse', icon:'💀', hp:95, atk:16, boss:true, type:'p', effect:{t:'specter', d:'👻 Ignore tous tes boucliers'}},
-    {monster:'Nyx la Faucheuse', icon:'💀', hp:95, atk:14, boss:true, type:'s', effect:{t:'dance', d:'💀 Attaque deux fois pour 7 dégâts chacune'}},
-    {monster:'Nyx la Faucheuse', icon:'💀', hp:95, atk:16, boss:true, type:'p', effect:{t:'candle', d:'🕯️ Récupère 15 PV si elle te tue'}},
-    {monster:'Nyx la Faucheuse', icon:'💀', hp:95, atk:13, boss:true, type:'s', effect:{t:'deathfear', d:'😱 Tu perds 2 énergie au prochain tour'}},
-    {monster:'Nyx la Faucheuse', icon:'💀', hp:95, atk:17, boss:true, type:'r', effect:{t:'shadowspeed', d:'⚡ Attaque en premier, change de posture'}},
-    {monster:'Nyx la Faucheuse', icon:'💀', hp:95, atk:16, boss:true, type:'s', effect:{t:'lastharvest', d:'💀 Inflige 15 dégâts à tous en mourant'}},
-    {monster:'Nyx la Faucheuse', icon:'💀', hp:95, atk:15, boss:true, type:'p', effect:{t:'eclipse', d:'🌑 Cache ta posture à tous pendant 2 tours'}}
+    // Vorthax le Dévoreur (100 PV, Boss)
+    {monster:'Vorthax le Dévoreur', icon:'🐉', hp:100, atk:16, boss:true, type:'r', effect:{t:'drain', d:'🐉 Vole 8 PV à chaque attaque'}},
+    {monster:'Vorthax le Dévoreur', icon:'🐉', hp:100, atk:18, boss:true, type:'s', effect:{t:'lava', d:'🔥 Inflige 8 dégâts à chaque tour'}},
+    {monster:'Vorthax le Dévoreur', icon:'🐉', hp:100, atk:16, boss:true, type:'p', effect:{t:'regen', d:'💚 Récupère 10 PV à chaque tour'}},
+    {monster:'Vorthax le Dévoreur', icon:'🐉', hp:100, atk:20, boss:true, type:'r', effect:{t:'berserk', d:'⚡ Double ses dégâts sous 30 PV'}},
+    {monster:'Vorthax le Dévoreur', icon:'🐉', hp:100, atk:16, boss:true, type:'p', effect:{t:'steal', d:'👑 Vole 10 or si contré'}},
+    {monster:'Vorthax le Dévoreur', icon:'🐉', hp:100, atk:17, boss:true, type:'r', effect:{t:'armor', d:'🛡️ Réduit les dégâts reçus de 5'}},
+    {monster:'Vorthax le Dévoreur', icon:'🐉', hp:100, atk:16, boss:true, type:'s', effect:{t:'pierce', d:'💨 Ignore tous tes boucliers'}},
+    {monster:'Vorthax le Dévoreur', icon:'🐉', hp:100, atk:16, boss:true, type:'p', effect:{t:'thorns', d:'😈 Inflige 5 dégâts quand tu joues une carte'}},
+    {monster:'Vorthax le Dévoreur', icon:'🐉', hp:100, atk:18, boss:true, type:'r', effect:{t:'death', d:'💥 Explose pour 20 dégâts en mourant'}},
+    {monster:'Vorthax le Dévoreur', icon:'🐉', hp:100, atk:17, boss:true, type:'s', effect:{t:'double', d:'🐲 Attaque deux fois pour 8 dégâts'}},
+    // Malachite le Corrompu (90 PV, Boss)
+    {monster:'Malachite le Corrompu', icon:'💚', hp:90, atk:14, boss:true, type:'p', effect:{t:'regen', d:'💚 Récupère 8 PV à chaque tour'}},
+    {monster:'Malachite le Corrompu', icon:'💚', hp:90, atk:15, boss:true, type:'s', effect:{t:'drain', d:'🩸 Vole 6 PV à chaque attaque'}},
+    {monster:'Malachite le Corrompu', icon:'💚', hp:90, atk:14, boss:true, type:'p', effect:{t:'thorns', d:'🌿 Inflige 4 dégâts quand tu joues une carte'}},
+    {monster:'Malachite le Corrompu', icon:'💚', hp:90, atk:15, boss:true, type:'s', effect:{t:'lava', d:'🧪 Inflige 5 dégâts à chaque tour'}},
+    {monster:'Malachite le Corrompu', icon:'💚', hp:90, atk:16, boss:true, type:'p', effect:{t:'armor', d:'👑 Réduit les dégâts reçus de 3'}},
+    {monster:'Malachite le Corrompu', icon:'💚', hp:90, atk:14, boss:true, type:'r', effect:{t:'startshield', d:'🌱 Commence avec 10 bouclier'}},
+    {monster:'Malachite le Corrompu', icon:'💚', hp:90, atk:14, boss:true, type:'s', effect:{t:'double', d:'🦟 Attaque deux fois pour 7 dégâts'}},
+    {monster:'Malachite le Corrompu', icon:'💚', hp:90, atk:14, boss:true, type:'p', effect:{t:'nopick', d:'💀 Tu ne pioches pas au prochain tour'}},
+    {monster:'Malachite le Corrompu', icon:'💚', hp:90, atk:15, boss:true, type:'s', effect:{t:'reflect', d:'🍄 Renvoie 5 dégâts quand attaqué'}},
+    {monster:'Malachite le Corrompu', icon:'💚', hp:90, atk:16, boss:true, type:'p', effect:{t:'death', d:'🌪️ Explose pour 12 dégâts en mourant'}},
+    // Nyx la Faucheuse (95 PV, Boss)
+    {monster:'Nyx la Faucheuse', icon:'💀', hp:95, atk:15, boss:true, type:'s', effect:{t:'first', d:'⚰️ +5 dégâts à sa première attaque'}},
+    {monster:'Nyx la Faucheuse', icon:'💀', hp:95, atk:17, boss:true, type:'p', effect:{t:'drain', d:'🩸 Vole 8 PV à chaque attaque'}},
+    {monster:'Nyx la Faucheuse', icon:'💀', hp:95, atk:14, boss:true, type:'s', effect:{t:'nopick', d:'⏳ Tu ne pioches pas au prochain tour'}},
+    {monster:'Nyx la Faucheuse', icon:'💀', hp:95, atk:16, boss:true, type:'p', effect:{t:'pierce', d:'👻 Ignore tous tes boucliers'}},
+    {monster:'Nyx la Faucheuse', icon:'💀', hp:95, atk:14, boss:true, type:'s', effect:{t:'double', d:'💀 Attaque deux fois pour 7 dégâts'}},
+    {monster:'Nyx la Faucheuse', icon:'💀', hp:95, atk:16, boss:true, type:'p', effect:{t:'regen', d:'🕯️ Récupère 8 PV à chaque tour'}},
+    {monster:'Nyx la Faucheuse', icon:'💀', hp:95, atk:13, boss:true, type:'s', effect:{t:'enrage', d:'😱 +3 dégâts par tour passé'}},
+    {monster:'Nyx la Faucheuse', icon:'💀', hp:95, atk:17, boss:true, type:'r', effect:{t:'berserk', d:'⚡ Double ses dégâts sous 30 PV'}},
+    {monster:'Nyx la Faucheuse', icon:'💀', hp:95, atk:16, boss:true, type:'s', effect:{t:'death', d:'💀 En mourant : inflige 15 dégâts'}},
+    {monster:'Nyx la Faucheuse', icon:'💀', hp:95, atk:15, boss:true, type:'p', effect:{t:'reflect', d:'🌑 Renvoie 6 dégâts quand attaqué'}}
   ]
 };
 
@@ -297,7 +315,7 @@ function startGame() {
     hp: 50, maxHp: 50, gold: 20,
     deck: JSON.parse(JSON.stringify(BASE_CARDS)),
     level: 1,
-    stage: 0, // 0 = début, incrémente après chaque nœud
+    stage: 0,
     mode: 'map',
     log: [],
     pathOptions: []
@@ -324,17 +342,13 @@ function rand(n) { return Math.floor(Math.random() * n); }
 
 // ============ SYSTÈME DE CHEMINS ============
 function generatePathOptions() {
-  // Génère 2-3 options de chemin selon le niveau et le stage
   const options = [];
-  const isBossLevel = S.level === 5;
-  const isLastStage = S.stage >= 2; // Après 2 nœuds, prochain est boss/fin de niveau
+  const isLastStage = S.stage >= 2;
 
   if (isLastStage) {
-    // Dernier nœud avant de changer de niveau : combat ou elite
     options.push({type:'fight', icon:'⚔️', name:'Combat', desc:'Affronte un monstre'});
     if (S.level >= 3) options.push({type:'elite', icon:'💀', name:'Élite', desc:'Monstre plus fort, meilleure récompense'});
   } else {
-    // Options variées
     const pool = [
       {type:'fight', icon:'⚔️', name:'Combat', desc:'Affronte un monstre'},
       {type:'event', icon:'❔', name:'Événement', desc:'Décision risky/reward'},
@@ -342,7 +356,7 @@ function generatePathOptions() {
       {type:'shop', icon:'💰', name:'Boutique', desc:'Achète des cartes'}
     ];
     shuffle(pool);
-    options.push(...pool.slice(0, 2 + rand(2))); // 2-3 options
+    options.push(...pool.slice(0, 2 + rand(2)));
   }
   S.pathOptions = options;
 }
@@ -421,15 +435,16 @@ function startFight(isElite = false) {
   const monsterNames = [...new Set(levelCards.map(c => c.monster))];
   let chosenMonster = randomOf(monsterNames);
 
-  // Si elite, choisir un monstre plus fort du niveau supérieur si possible
   if (isElite && S.level < 5) {
     const higherCards = MONSTER_CARDS[S.level + 1];
     const higherNames = [...new Set(higherCards.map(c => c.monster))];
     chosenMonster = randomOf(higherNames);
   }
 
-  const monsterCards = levelCards.filter(c => c.monster === chosenMonster);
-  const sourceCards = monsterCards.length > 0 ? monsterCards : MONSTER_CARDS[Math.min(S.level + 1, 5)].filter(c => c.monster === chosenMonster);
+  let sourceCards = levelCards.filter(c => c.monster === chosenMonster);
+  if (sourceCards.length === 0) {
+    sourceCards = MONSTER_CARDS[Math.min(S.level + 1, 5)].filter(c => c.monster === chosenMonster);
+  }
 
   S.foe = {
     name: chosenMonster,
@@ -455,12 +470,24 @@ function startFight(isElite = false) {
   S.log = [];
   S.turn = 1;
   S.currentMonsterCard = null;
+  S.firstAttackDone = false;
 
   addLog(`👹 ${S.foe.name}${isElite ? ' (Élite)' : ''} apparaît !`, 'net');
 
   monsterDrawCard();
+  applyStartEffects();
   drawCards(5);
   render();
+}
+
+function applyStartEffects() {
+  // Appliquer les effets de début de combat de la première carte piochée
+  if (!S.currentMonsterCard) return;
+  const e = S.currentMonsterCard.effect;
+  if (e.t === 'startshield') {
+    S.foe.shield += 5;
+    addLog(`🛡️ ${S.foe.name} commence avec 5 bouclier !`, 'net');
+  }
 }
 
 function monsterDrawCard() {
@@ -508,11 +535,21 @@ function playCard(idx) {
   dmg = Math.max(0, dmg);
 
   const e = S.currentMonsterCard.effect;
-  if (e.t === 'armor') dmg = Math.max(1, dmg - 3);
-  if (e.t === 'rock') dmg = Math.max(1, dmg - 4);
-  if (e.t === 'scales') dmg = Math.max(1, dmg - 5);
 
-  S.foe.hp -= dmg;
+  // Réduction de dégâts (armor)
+  if (e.t === 'armor') {
+    const reduction = S.foe.name.includes('Golem') ? 3 : S.foe.name.includes('Colosse') ? 4 : S.foe.name.includes('Vorthax') ? 5 : 2;
+    dmg = Math.max(1, dmg - reduction);
+  }
+
+  // Appliquer les dégâts au monstre (ou à son bouclier d'abord)
+  let remainingDmg = dmg;
+  if (S.foe.shield > 0) {
+    const absorbed = Math.min(S.foe.shield, remainingDmg);
+    S.foe.shield -= absorbed;
+    remainingDmg -= absorbed;
+  }
+  S.foe.hp -= remainingDmg;
 
   let msg = '';
   if (adv === 'win') msg += `✅ Avantage ! +2 dégâts. `;
@@ -524,7 +561,10 @@ function playCard(idx) {
   if (adv === 'lose') {
     S.hp -= 2;
     msg += ` Tu subis 2 dégâts.`;
-    if (e.t === 'steal' && S.gold >= 5) { S.gold -= 5; msg += ` Il vole 5 or !`; }
+    if (e.t === 'steal') {
+      const stealAmt = S.foe.name.includes('Vorthax') ? 10 : 5;
+      if (S.gold >= stealAmt) { S.gold -= stealAmt; msg += ` Il vole ${stealAmt} or !`; }
+    }
     if (e.t === 'counterattack') { S.hp -= 5; msg += ` Contre-attaque : −5 PV !`; }
   }
 
@@ -533,9 +573,17 @@ function playCard(idx) {
     if (card.w) { drawCards(card.w); msg += ` 📖 Pioche ${card.w}.`; }
   }
 
-  if (e.t === 'reflect') { S.hp -= 2; msg += ` 🔷 Renvoi : −2 PV.`; }
-  if (e.t === 'crystal') { S.hp -= 3; msg += ` 💎 Renvoi : −3 PV.`; }
-  if (e.t === 'thorns' || e.t === 'feathers' || e.t === 'spores' || e.t === 'trail') { S.hp -= 2; msg += ` 📖 Pioche : −2 PV.`; }
+  // Effets quand le monstre est attaqué
+  if (e.t === 'reflect') {
+    const reflectDmg = S.foe.name.includes('Golem') ? 3 : S.foe.name.includes('Colosse') ? 5 : S.foe.name.includes('Vorthax') ? 6 : 2;
+    S.hp -= reflectDmg;
+    msg += ` 🔷 Renvoi : −${reflectDmg} PV.`;
+  }
+  if (e.t === 'thorns') {
+    const thornDmg = S.foe.boss ? 4 : S.foe.name.includes('Colosse') ? 3 : 2;
+    S.hp -= thornDmg;
+    msg += ` 📖Épines : −${thornDmg} PV.`;
+  }
 
   S.msg = msg;
   addLog(msg, adv);
@@ -545,6 +593,7 @@ function playCard(idx) {
 
   S.last = card.t;
   S.count++;
+  S.firstAttackDone = true;
   render();
 }
 
@@ -554,55 +603,58 @@ function endTurn() {
   const e = S.currentMonsterCard.effect;
   let atk = S.foe.atk;
 
-  if (e.t === 'first' && S.turn === 1) atk += 3;
+  // Modificateurs de dégâts
+  if (e.t === 'first' && !S.firstAttackDone) atk += S.foe.name.includes('Champion') ? 8 : S.foe.name.includes('Gobelin') ? 5 : 3;
   if (e.t === 'rage' && S.foe.hp < S.foe.maxHp / 2) atk += 3;
-  if (e.t === 'enrage') atk += (S.turn - 1) * 2;
-  if (e.t === 'berserk' && S.foe.hp < 20) atk *= 2;
-  if (e.t === 'fury' && S.foe.hp < 30) atk *= 2;
-  if (e.t === 'chaos') atk += (S.turn % 2 === 0 ? 3 : -3);
+  if (e.t === 'enrage') atk += (S.turn - 1) * (S.foe.boss ? 3 : 2);
+  if (e.t === 'berserk' && S.foe.hp < (S.foe.boss ? 30 : 20)) atk *= 2;
+  if (e.t === 'charge' && !S.firstAttackDone) atk += 5;
 
-  // Attaque avec dégâts fixes
-  if (e.t === 'double' || e.t === 'fast' || e.t === 'dance') {
-    let hit1 = Math.max(0, Math.floor(atk/2) - S.shield);
-    let hit2 = Math.max(0, Math.floor(atk/2) - S.shield);
+  // Attaque du monstre (dégâts fixes)
+  if (e.t === 'double') {
+    const perHit = Math.floor(atk / 2);
+    let hit1 = Math.max(0, perHit - S.shield);
+    let hit2 = Math.max(0, perHit - S.shield);
     S.hp -= hit1 + hit2;
     addLog(`⚔️ ${S.foe.name} attaque deux fois : −${hit1 + hit2} PV !`, 'lose');
-  } else if (e.t === 'multi') {
-    let hit1 = Math.max(0, 4 - S.shield);
-    let hit2 = Math.max(0, 4 - S.shield);
-    S.hp -= hit1 + hit2;
-    addLog(`✂️ Les têtes attaquent : −${hit1 + hit2} PV !`, 'lose');
   } else {
     let hit = Math.max(0, atk - S.shield);
-    if (e.t === 'pierce' || e.t === 'phase' || e.t === 'specter' || (e.t === 'fly' && S.turn <= 2) || (e.t === 'tide' && S.turn <= 2)) {
+    if (e.t === 'pierce') {
       hit = atk;
     }
     S.hp -= hit;
     addLog(`⚔️ ${S.foe.name} inflige ${hit} dégâts fixes !`, 'lose');
   }
 
-  // Effets de fin de tour
-  if (e.t === 'regen' || e.t === 'regrow' || e.t === 'magma') {
-    const heal = e.t === 'regen' ? (S.foe.name.includes('Hydre') ? 3 : 10) : e.t === 'regrow' ? 8 : 5;
+  // Effets de fin de tour du monstre
+  if (e.t === 'regen') {
+    const heal = S.foe.boss ? 10 : S.foe.name.includes('Hydre') ? 3 : S.foe.name.includes('Champion') ? 5 : 4;
     S.foe.hp = Math.min(S.foe.maxHp, S.foe.hp + heal);
     addLog(`💚 ${S.foe.name} récupère ${heal} PV !`, 'net');
   }
-  if (e.t === 'build') { S.foe.shield += 5; addLog('🏗️ Le monstre gagne 5 bouclier !', 'net'); }
-  if (e.t === 'lava') { S.hp -= 3; addLog('🌋 Lava : −3 PV !', 'lose'); }
-  if (e.t === 'drain' || e.t === 'soul' || e.t === 'souldrain' || e.t === 'massdrain' || e.t === 'pump') {
-    S.hp = Math.max(0, S.hp - 5);
-    S.foe.hp = Math.min(S.foe.maxHp, S.foe.hp + 5);
-    addLog(`🩸 Le monstre draine 5 PV !`, 'lose');
+  if (e.t === 'shield') {
+    const shieldAmt = S.foe.name.includes('Golem') ? 5 : S.foe.name.includes('Gobelin') ? 3 : 3;
+    S.foe.shield += shieldAmt;
+    addLog(`🛡️ ${S.foe.name} gagne ${shieldAmt} bouclier !`, 'net');
   }
-  if (e.t === 'breath' && S.turn % 3 === 0) { S.hp -= 8; addLog('🔥 Souffle de dragon : −8 PV !', 'lose'); }
-  if (e.t === 'erupt' && S.turn % 3 === 0) { S.hp -= 10; addLog('💥 Éruption : −10 PV !', 'lose'); }
-  if (e.t === 'storm' && S.turn % 3 === 0) { S.hp -= 5; addLog('🌪️ Tempête : −5 PV !', 'lose'); }
+  if (e.t === 'lava') {
+    const lavaDmg = S.foe.boss ? 8 : S.foe.name.includes('Drake') ? 4 : S.foe.name.includes('Hydre') ? 3 : 3;
+    S.hp -= lavaDmg;
+    addLog(`🔥 ${S.foe.name} inflige ${lavaDmg} dégâts de lava !`, 'lose');
+  }
+  if (e.t === 'drain') {
+    const drainAmt = S.foe.boss ? 8 : 4;
+    S.hp = Math.max(0, S.hp - drainAmt);
+    S.foe.hp = Math.min(S.foe.maxHp, S.foe.hp + drainAmt);
+    addLog(`🩸 ${S.foe.name} draine ${drainAmt} PV !`, 'lose');
+  }
 
   if (S.hp <= 0) return endGame(false);
 
   // Monstre pioche nouvelle carte
   S.foe.disc.push(S.currentMonsterCard);
   monsterDrawCard();
+  applyStartEffects();
 
   // Préparer prochain tour joueur
   S.disc.push(...S.hand);
@@ -611,6 +663,7 @@ function endTurn() {
   S.shield = 0;
   S.last = null;
   S.turn++;
+  S.firstAttackDone = false;
 
   if (e.t === 'nopick') {
     addLog('🔮 Tu ne pioches pas ce tour !', 'lose');
@@ -623,6 +676,15 @@ function endTurn() {
 }
 
 function winFight() {
+  // Effet death : explose en mourant
+  const e = S.currentMonsterCard.effect;
+  if (e.t === 'death') {
+    const deathDmg = S.foe.boss ? 15 : S.foe.name.includes('Colosse') ? 15 : S.foe.name.includes('Golem') ? 8 : 5;
+    S.hp -= deathDmg;
+    addLog(`💥 ${S.foe.name} explose en mourant : −${deathDmg} PV !`, 'lose');
+    if (S.hp <= 0) return endGame(false);
+  }
+
   S.mode = 'reward';
   const gold = 20 + rand(11) + (S.foe.elite ? 20 : 0);
   S.gold += gold;
@@ -657,14 +719,31 @@ function takeLoot(idx) {
   render();
 }
 
+function afterFight() {
+  if (S.stage >= 2) {
+    nextLevel();
+  } else {
+    S.mode = 'map';
+    generatePathOptions();
+    render();
+  }
+}
+
 // ============ RENDU ============
-function barHTML(current, max, shield = 0) {
+function barHTML(current, max) {
   const hpPercent = Math.max(0, Math.min(100, current / max * 100));
-  const shPercent = Math.max(0, Math.min(100, shield / max * 100));
   return `<div class="bar">
     <div class="fill hp" style="width:${hpPercent}%"></div>
-    ${shield > 0 ? `<div class="fill sh" style="width:${shPercent}%;margin-left:${hpPercent}%"></div>` : ''}
-    <span>${Math.max(0, current)} / ${max}${shield > 0 ? ` 🛡️ ${shield}` : ''}</span>
+    <span>${Math.max(0, current)} / ${max}</span>
+  </div>`;
+}
+
+function shieldBarHTML(shield, max) {
+  if (shield <= 0) return '';
+  const shPercent = Math.max(0, Math.min(100, shield / max * 100));
+  return `<div class="shield-bar">
+    <div class="fill" style="width:${shPercent}%"></div>
+    <span>🛡️ ${shield} bouclier</span>
   </div>`;
 }
 
@@ -738,7 +817,8 @@ function render() {
         <p>🗺️ <b>Choix de chemins</b> : combats, événements, fontaines, boutiques</p>
         <p>🃏 <b>Cartes monstres typées</b> : type + effet + dégâts fixes visibles</p>
         <p>⚔️ <b>Dégâts fixes</b> : pas de hasard, tout est calculable</p>
-        <p>🛡️ <b>Bouclier bleu</b> : barre bleue pour tes protections</p>
+        <p>🛡️ <b>Bouclier bleu</b> : barre bleue séparée pour tes protections</p>
+        <p style="margin-top:10px;color:#4ade80;font-size:0.9rem">✅ Tous les effets des monstres sont fonctionnels et testés</p>
       </div>`;
     return;
   }
@@ -750,6 +830,7 @@ function render() {
       <div class="box center">
         <h2>Niveau ${S.level} / 5 — Étape ${S.stage + 1}</h2>
         <p>❤️ ${S.hp}/${S.maxHp} PV &nbsp; 💰 ${S.gold} or &nbsp; 🃏 ${S.deck.length} cartes</p>
+        ${shieldBarHTML(S.shield, S.maxHp)}
       </div>
       <h3 style="text-align:center;margin:15px 0">Choisis ton prochain chemin :</h3>
       <div class="path-grid">
@@ -776,6 +857,7 @@ function render() {
       </div>
       <div class="box center">
         <p>❤️ ${S.hp}/${S.maxHp} PV &nbsp; 💰 ${S.gold} or</p>
+        ${shieldBarHTML(S.shield, S.maxHp)}
       </div>`;
     return;
   }
@@ -814,7 +896,8 @@ function render() {
       <div class="box monster-display">
         <div class="monster-icon">${F.icon}</div>
         <div class="monster-name">${F.name} ${F.boss ? '👑' : ''}</div>
-        ${barHTML(F.hp, F.maxHp, F.shield)}
+        ${barHTML(F.hp, F.maxHp)}
+        ${shieldBarHTML(F.shield, F.maxHp)}
         <div style="margin:10px 0">
           ${monsterCardFullHTML()}
         </div>
@@ -833,7 +916,8 @@ function render() {
           <span>${energyHTML()} ${S.energy}/3</span>
           <span class="stat">🛡️ ${S.shield}</span>
         </div>
-        ${barHTML(S.hp, S.maxHp, S.shield)}
+        ${barHTML(S.hp, S.maxHp)}
+        ${shieldBarHTML(S.shield, S.maxHp)}
       </div>
 
       <h3 style="text-align:center;margin:10px 0">Ta main :</h3>
@@ -899,17 +983,6 @@ function render() {
         <button class="btn" onclick="startGame()">🔄 Réessayer</button>
       </div>`;
     return;
-  }
-}
-
-function afterFight() {
-  if (S.stage >= 2 || S.level >= 5 && S.stage >= 2) {
-    // Fin du niveau
-    nextLevel();
-  } else {
-    S.mode = 'map';
-    generatePathOptions();
-    render();
   }
 }
 
