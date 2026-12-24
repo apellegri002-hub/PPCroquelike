@@ -337,10 +337,10 @@ function monsterDrawCard() {
   }
   if (S.foe.deck.length > 0) {
     S.currentMonsterCard = S.foe.deck.pop();
-    S.monsterCardRevealed = false;
+    S.monsterCardRevealed = true;
     // La posture du monstre est déterminée par le TYPE de sa carte
     S.sign = S.currentMonsterCard.type;
-    addLog(`🃏 Le monstre pioche une carte... (type caché)`, 'net');
+    addLog(`🃏 Le monstre pioche : ${TYPES[S.sign].icon} ${TYPES[S.sign].name} — ${S.currentMonsterCard.effect.d}`, 'net');
   }
 }
 
@@ -363,7 +363,7 @@ function drawCards(n) {
 }
 
 function getAdvantage(cardType) {
-  if (cardType === S.sign) return 'win';
+  if (BEATS[cardType] === S.sign) return 'win';
   if (BEATS[S.sign] === cardType) return 'lose';
   return 'net';
 }
@@ -499,7 +499,6 @@ function endTurn() {
   S.shield = 0;
   S.last = null;
   S.turn++;
-  S.monsterCardRevealed = false;
 
   if (e.t === 'nopick') {
     addLog('🔮 Tu ne pioches pas ce tour !', 'lose');
@@ -507,7 +506,7 @@ function endTurn() {
     drawCards(5);
   }
 
-  S.msg = `Tour ${S.turn} — Le monstre a pioché une nouvelle carte...`;
+  S.msg = `Tour ${S.turn} — Le monstre a pioché : ${TYPES[S.sign].icon} ${TYPES[S.sign].name}`;
   render();
 }
 
@@ -557,7 +556,7 @@ function barHTML(current, max, shield = 0) {
 
 function cardHTML(card, idx, playable, showAdv = false) {
   const t = TYPES[card.t];
-  const adv = showAdv && S.mode === 'fight' && S.monsterCardRevealed ? getAdvantage(card.t) : null;
+  const adv = showAdv && S.mode === 'fight' ? getAdvantage(card.t) : null;
   const advBadge = adv ? `<div class="c-adv adv-${adv}">${adv === 'win' ? '✅ +2' : adv === 'lose' ? '❌ −2' : '➖ 0'}</div>` : '';
   const stats = [];
   if (card.d) stats.push(`⚔️${card.d}`);
@@ -599,15 +598,12 @@ function logHTML() {
 function monsterCardHTML() {
   if (!S.currentMonsterCard) return '';
   const c = S.currentMonsterCard;
-  if (S.monsterCardRevealed) {
-    return `<div class="monster-card-slot revealed" style="border-color:${TYPES[c.type].color}">
-      <div style="text-align:center">
-        <div style="font-size:1.5rem">${TYPES[c.type].icon}</div>
-        <div style="font-size:0.6rem">${TYPES[c.type].name}</div>
-      </div>
-    </div>`;
-  }
-  return `<div class="monster-card-slot">🃏</div>`;
+  return `<div class="monster-card-slot revealed" style="border-color:${TYPES[c.type].color}">
+    <div style="text-align:center">
+      <div style="font-size:1.5rem">${TYPES[c.type].icon}</div>
+      <div style="font-size:0.6rem">${TYPES[c.type].name}</div>
+    </div>
+  </div>`;
 }
 
 function render() {
@@ -619,14 +615,15 @@ function render() {
       <div class="box center">
         <div class="big-icon">🎴</div>
         <h2>Jeu de cartes tactique</h2>
-        <p>Le monstre pioche une carte chaque tour.<br>Son type détermine sa posture — cachée jusqu'à ta première carte !</p>
+        <p>Le monstre pioche une carte chaque tour et la révèle.<br>Son type détermine sa posture — visible !</p>
         <button class="btn" onclick="startGame()">▶️ Commencer l'aventure</button>
       </div>
       <div class="box">
-        <h3>📖 Nouveautés</h3>
-        <p>🃏 <b>Cartes monstres typées</b> : chaque carte a un type (⛰️📜🗡️) qui détermine la posture</p>
-        <p>👀 <b>Posture cachée</b> : révélée après ta première carte jouée</p>
-        <p>🔄 <b>Nouveau tour</b> : le monstre pioche une nouvelle carte</p>
+        <h3>📖 Règles</h3>
+        <p>🃏 <b>Cartes monstres typées</b> : chaque carte a un type (⛰️📜🗡️) visible</p>
+        <p>👀 <b>Posture visible</b> : le type de la carte du monstre = sa posture</p>
+        <p>🔄 <b>Nouveau tour</b> : le monstre pioche une nouvelle carte révélée</p>
+        <p style="margin-top:10px;color:#888;font-size:0.9rem">💡 Les badges ✅/❌/➖ t'indiquent l'avantage de chaque carte</p>
       </div>`;
     return;
   }
@@ -648,15 +645,12 @@ function render() {
 
   if (S.mode === 'fight') {
     const F = S.foe;
-    const postureVisible = S.monsterCardRevealed;
-    const postureHTML = postureVisible
-      ? `<div class="posture ${S.sign}">${TYPES[S.sign].icon} ${TYPES[S.sign].name}</div>`
-      : `<div class="posture hidden">❓ Posture cachée</div>`;
+    const postureHTML = `<div class="posture ${S.sign}">${TYPES[S.sign].icon} ${TYPES[S.sign].name}</div>`;
 
     const mc = S.currentMonsterCard;
-    const effectHTML = S.monsterCardRevealed && mc
+    const effectHTML = mc
       ? `<div class="effect-reveal"><b>🎴 Effet :</b> ${mc.effect.d}</div>`
-      : `<div class="effect-reveal" style="opacity:0.5"><b>🎴 Effet :</b> ❓ Caché — joue une carte pour révéler</div>`;
+      : '';
 
     g.innerHTML = `
       <h1 style="font-size:1.3rem">Niveau ${S.level} ${S.level === 5 ? '👑' : '⭐'}</h1>
